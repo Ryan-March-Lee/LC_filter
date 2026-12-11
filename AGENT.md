@@ -17,6 +17,9 @@
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
 | [`docs/eda-resources.md`](docs/eda-resources.md) | 立创EDA 官方格式文档、GitHub 仓库、CLI 文档、客户端下载入口，以及少量速记要点 | 查格式规范、调 CLI、找参考实现之前 |
+| [`docs/cli-layout-research.md`](docs/cli-layout-research.md) | 微带滤波器版图经 Python + CLI 生成的路线调研、文件格式、绘图 API、查看验收与实机验证清单 | 设计自动版图工具架构、确定输入输出格式、开始 EDA 适配开发之前 |
+| [`docs/cli-layout-pipeline.md`](docs/cli-layout-pipeline.md) | CLI 版图落地调研：可输入/不可输入的格式、`.epcb2` 记录、滤波器图元 API、三条落地路径、查看与验证方式、坑与待实测项 | 设计 Python→CLI 落图链路、选版图文件形态之前 |
+| [`docs/implementation-plan.md`](docs/implementation-plan.md) | 实施顺序：最小绘图验证、JSON 转译层、保存验收、滤波器计算、界面及各阶段验收标准 | 开始开发、确定当前阶段和完成标准之前 |
 
 <!-- 新增文档时在上表追加一行；细节写进子文档，本文件保持简短。 -->
 
