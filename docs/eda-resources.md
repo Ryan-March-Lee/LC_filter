@@ -48,12 +48,16 @@
 ## 5. 本机环境备忘
 
 - CLI 内置于**专业版桌面客户端**，需 4.1.70 及以上；在线版没有 CLI。
+- 本机安装：`D:\LC_EDA\lceda-pro\lceda-pro.exe`（版本 **4.1.128.eafc08c8**，非默认目录）。
+  - 已加入**用户 PATH**（2026-12-11；新开终端生效，系统 PATH 未改）。
+  - 数据目录：`C:\Users\Ryan\Documents\LCEDA-Pro`；`APP_PROJECT_DIR` 为其中的 `projects`、`example-projects`。
 - 命令名：中文客户端 `lceda-pro`，国际版 `easyeda-pro`；参数一致。
 - 连通性自检：`lceda-pro doctor` → 期望 `connected: true`；失败先开客户端或 `lceda-pro open`。
 - 字段查询：`lceda-pro doc format --class-name <T*>`（以已安装客户端输出为准，文档可能滞后）。
 - 写盘前校验：`lceda-pro format validate --file <xxx.esch2>`。
 - `.eprj3` 与编辑器**双向同步**：编辑器开着时不要并发写盘；工程路径用纯英文、无空格。
 - GUI-only 步骤：导入 `.eext`、SPICE 仿真、PCB 3D 光追导出，CLI 不支持。
+- PowerShell 不会捕获该程序 stdout：必须 `| Out-String` 或 `Start-Process -Wait -RedirectStandardOutput`。
 
 ## 6. 格式速记（详见格式文档，勿当权威）
 

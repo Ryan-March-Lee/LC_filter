@@ -3,8 +3,8 @@
 # 立创EDA CLI 版图落地调研（微带滤波器）
 
 调研时间：2026-12；依据：官方 CLI 文档、格式文档、扩展 API 参考与格式仓库。
-**本机未安装专业版客户端**，下列命令/接口未在本机实测；字段与签名以安装后的
-`lceda-pro --help`、`doc api`、`doc format` 输出为准（官方明确“在线文档可能滞后”）。
+**本机客户端 4.1.128（`D:\LC_EDA\lceda-pro`）已实测跑通“建工程 → 画铜皮 → 保存 → 截图 → 导出 Gerber”闭环**，
+实测结论见 §7；字段与签名仍以安装后的 `lceda-pro --help`、`doc api`、`doc format` 输出为准。
 
 ## 0. 一句话结论
 
@@ -52,7 +52,7 @@ MyFilter/
 - 只追加日志式：同一 `id` 可多行，按 `ticket`/`client` 判优；
 - `ticket` 文档内唯一且递增；`id` 文档内唯一；
 - PCB 坐标单位 **mil**；层号：`1`=顶层铜、`2`=底层铜、`11`=板框、`12`=多层；
-- PCB 数据 Y 方向与直觉相反（官方示例板框/器件用负 Y），**落地前先用一个已知尺寸方块校准原点与符号**；
+- **实测坐标：数据原点在板子左下，X 向右、Y 向上**（Y 不是反的；官方示例里的负 Y 只是原点偏移）；
 - 文档由 `DOCHEAD` 分段：`SYMBOL` → `FOOTPRINT` → `DEVICE` → `PCB`；`PCB` 段里
   `LAYER` / `LAYER_PHYS` / `RULE` / `PREFERENCE` / `PRIMITIVE` 等**模板记录**建议从真实导出工程原样复制；
   业务记录（`NET` / `COMPONENT` / `ATTR` / `PAD_NET` / `LINE` / `POLY` / `FILL` / `POUR` / `REGION`）可脚本生成；
@@ -93,6 +93,10 @@ MyFilter/
 注意 `FILL.path` 是**复杂多边形**（外层数组，每项一个单多边形，子路径之间是并列/布尔而非“外框+孔”）；
 `POLY.path` 是**单多边形**（一层数组）。两者不要写混。
 
+> 实测：API 在 layer 11 上建的板框 `POLY`，落盘 `polyType` 是 **`NORMAL`** 而不是 `BOARD_OUTLINE`，
+> 但编辑器仍按板框处理（`zoomToBoardOutline` 可用，Gerber 里生成了 `Gerber_BoardOutlineLayer.GKO`）。
+> 不要为了凑 `BOARD_OUTLINE` 去手改记录。
+
 ## 4. 三条落地路径
 
 ### 路径 A：Python 出几何 JSON → `invoke` JS 落图（推荐做 v1）
@@ -115,6 +119,7 @@ JS 骨架（按安装版 `doc api` 校准参数）：
 ```js
 // render_layout.js —— 由 Python 生成 layout.json 后调用
 const p = await eda.dmt_Project.getCurrentProjectInfo();
+// createProject 会自动带一个默认 Board（含 Schematic + PCB），直接用 data[0]
 const pcbUuid = p.data[0].pcb.uuid;
 const tabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
 await eda.dmt_EditorControl.waitForDocumentReady(tabId);
@@ -157,9 +162,11 @@ lceda-pro invoke --session "$S" --code-file render_layout.js \
   --timeout 300000
 ```
 
-工程骨架不必手写索引：先用 API 建一次
-（`dmt_Project.createProject` → `openProject` → `dmt_Schematic.createSchematic` / `createSchematicPage` →
-`dmt_Pcb.createPcb` → `dmt_Board.createBoard`），之后只增量画图元。
+工程骨架不必手写索引：`dmt_Project.createProject()` **会自动建好默认 Board + Schematic + PCB**，
+`getCurrentProjectInfo().data[0].pcb.uuid` 就是可直接画的 PCB；只有需要多块板时才再调
+`createSchematic` / `createPcb` / `createBoard`（实测会多出第二块 Board）。
+截图写盘要求目标目录**已存在**（`saveFileToFileSystem` 不会替你建目录，失败只返回 `false`），
+URI 以 `/` 结尾时把文件名作为第三个参数传进去。
 
 ### 路径 B：Python 直接生成 `.epcb2`（文件优先 / Git 友好）
 
@@ -190,7 +197,7 @@ GUI 能导入 DXF，但：
 Python 只产出与 EDA 无关的 `layout.json`（单位 mm，右手坐标），适配层负责：
 
 1. `mm → mil`（×39.37007874）；
-2. 原点/ Y 符号校准（先用 10×10 mm 方块验证）；
+2. 原点与轴向：**数据坐标原点在板子左下，Y 向上**（已实测，与常规笛卡尔一致，无需翻转）；
 3. 每段微带按“网络名 → 多边形环”组织，`GND` 单独一层/一块；
 4. 板框单独字段；端口单独标记（后续可生成焊盘或测试点）。
 
@@ -237,13 +244,35 @@ Python 只产出与 EDA 无关的 `layout.json`（单位 mm，右手坐标），
 10. `.epcb2` 的 `ticket` 必须小于其属性记录；`FILL` 的 `path` 是复杂多边形、`POLY` 的是单多边形。
 11. 圆角/斜接不要指望 `Line` 自动生成：要么用 `FILL` 多边形，要么显式给折点。
 
-## 8. 待实测确认（装好客户端后第一轮）
+## 8. 本机实测记录（客户端 4.1.128，2026-12-11）
 
-- `lceda-pro` 版本号；`doc api --class-name PCB_PrimitiveFill` / `PCB_MathPolygon` / `PCB_PrimitivePolyline` 的实际签名；
-- PCB 数据坐标的 Y 方向与原点（用 10×10 mm 方块 + 截图反推）；
-- `Fill` 是否允许同一 `netName` 多片、以及无原理图时 DRC 的行为；
-- `.epcb2` 最小模板记录集（从一次真实导出中裁剪）；
-- `setDocumentSource` 是否能稳定替换整份 PCB 源码。
+跑的闭环：`open --headless` → `invoke createProject/openProject` → 画板框 + 顶层两片铜 + 底层地
+→ `save` → `zoomToBoardOutline` → 截图 → 导 Gerber → `session close --destroy`。
+
+结果：
+
+| 项 | 结果 |
+| --- | --- |
+| CLI 位置 | `D:\LC_EDA\lceda-pro\lceda-pro.exe`，版本 `4.1.128.eafc08c8`，**不在 PATH**（要用全路径） |
+| 数据目录 | `C:\Users\Ryan\Documents\LCEDA-Pro`；工程落在 `projects/<friendly name>/` |
+| `PCB_PrimitiveFill.create` | 签名一致；`fillMode` 枚举 `SOLID=0` `MESH=1` `INNER_ELECTRICAL_LAYER=2`；`visibility: beta` |
+| `PCB_MathPolygon.createComplexPolygon` | 可用；源数组 `[x,y,'L',...]`、`['R',...]`、`['CIRCLE',...]` |
+| 坐标 | 单位 mil；**原点左下、Y 向上**；50×30 mm 板框 = 1968.5×1181.1 mil |
+| 板框 | layer 11 + `Polyline.create` 即可；落盘 `POLY.polyType` 实际是 `NORMAL`，Gerber 仍生成 `Gerber_BoardOutlineLayer.GKO` |
+| 铜皮 | 顶层 `FILL` 渲染红色、底层 `FILL` 渲染蓝色，形状与坐标一致 |
+| 网络 | 给 `Fill` 传 `netName` 后，编辑器自动追加 `NET` 记录（`id` 形如 `["NET","P1"]`） |
+| 落盘 | 生成的 `.epcb2` 里 `FILL` 还带 `preNet`、`refs:[null]`、`isBridgingCopper:false`、`networkList:[]` |
+| Fill 线宽 | 传 `lineWidth=10`，落盘 `width:0.2`；SOLID 填充的描边宽按层默认，别依赖该参数 |
+| 项目骨架 | `createProject` 已自动建默认 Board + Schematic + PCB；再显式建会多出第二块板 |
+| 截图 | `getCurrentRenderedAreaImage` 可用；保存目录必须已存在，否则返回 `false` |
+| Gerber | `getGerberFile` 返回 ZIP（PK 头），含 `.GTL/.GBL/.GKO/.GTS/.GBS...`；能正常导出 |
+
+尚未实测（后续做工具时再补）：
+
+- 同一 `netName` 多片 `Fill` 的合并/渲染行为（本次是多网络各一片）；
+- 无原理图器件时 `PCB_Drc.check()` 的判定（本次只有网络没有焊盘，未跑 DRC）；
+- 纯手写 `.epcb2` 的最小模板集（本次模板来自编辑器导出，154 行中大部分是板层/规则）；
+- `setDocumentSource` 替换整份 PCB 源码的稳定性。
 
 ## 9. 参考
 
