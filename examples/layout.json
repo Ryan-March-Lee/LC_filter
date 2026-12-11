@@ -1,28 +1,63 @@
 {
   "schema_version": 1,
   "units": "mm",
-  "name": "lc-stage1-minimal",
+  "name": "lc-stage2-two-layer",
   "board": {
     "outline_mm": [[0, 0], [30, 0], [30, 20], [0, 20]]
   },
-  "layers": [
-    {"id": 1, "name": "TOP", "role": "signal"},
-    {"id": 3, "name": "TOP_SILKSCREEN", "role": "silkscreen"},
-    {"id": 11, "name": "BOARD_OUTLINE", "role": "outline"}
-  ],
-  "nets": ["RF_IN", "RF_OUT"],
-  "ports": [
-    {"name": "IN", "net": "RF_IN", "x_mm": 2.0, "y_mm": 10.0,
-     "pad_width_mm": 2.0, "pad_length_mm": 2.0, "layer": 1, "shape": "ELLIPSE"},
-    {"name": "OUT", "net": "RF_OUT", "x_mm": 28.0, "y_mm": 10.0,
-     "pad_width_mm": 2.0, "pad_length_mm": 2.0, "layer": 1, "shape": "ELLIPSE"}
-  ],
+  "nets": ["RF_IN", "RF_OUT", "GND"],
   "copper": [
-    {"net": "RF_IN", "layer": 1,
-     "polygon_mm": [[2, 9], [15, 9], [15, 11], [2, 11]]}
+    {
+      "layer": "top",
+      "net": "RF_IN",
+      "polygon_mm": [[2, 8], [15, 8], [15, 12], [2, 12]]
+    },
+    {
+      "layer": "bottom",
+      "net": "GND",
+      "polygon_mm": [[1, 1], [29, 1], [29, 19], [1, 19]]
+    },
+    {
+      "layer": "top",
+      "net": "RF_OUT",
+      "polygon_mm": [[15, 8], [28, 8], [28, 10], [24, 10], [24, 12], [15, 12]]
+    }
+  ],
+  "vias": [
+    {
+      "x_mm": 10.0,
+      "y_mm": 6.0,
+      "hole_diameter_mm": 0.4,
+      "diameter_mm": 0.8,
+      "net": "GND",
+      "type": "through"
+    },
+    {
+      "x_mm": 15.0,
+      "y_mm": 10.0,
+      "hole_diameter_mm": 0.3,
+      "diameter_mm": 0.6,
+      "net": "RF_IN",
+      "type": "through"
+    }
   ],
   "texts": [
-    {"text": "LC FILTER STAGE1", "layer": 3, "x_mm": 3.0, "y_mm": 16.0,
-     "font_size_mm": 1.5, "line_width_mm": 0.15}
+    {
+      "layer": "top_silkscreen",
+      "text": "LC FILTER STAGE2",
+      "x_mm": 3.0,
+      "y_mm": 16.0,
+      "font_size_mm": 1.2,
+      "line_width_mm": 0.15
+    },
+    {
+      "layer": "bottom_silkscreen",
+      "text": "GND",
+      "x_mm": 3.0,
+      "y_mm": 3.0,
+      "font_size_mm": 1.0,
+      "line_width_mm": 0.12,
+      "rotation": 0
+    }
   ]
 }

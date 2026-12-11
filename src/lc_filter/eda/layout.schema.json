@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-filter.local/schemas/layout-1.json",
+  "title": "LC Filter two-layer layout",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "units", "name", "board", "copper", "vias", "texts", "nets"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "units": {"const": "mm"},
+    "name": {"$ref": "#/$defs/project_name"},
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outline_mm"],
+      "properties": {"outline_mm": {"$ref": "#/$defs/polygon"}}
+    },
+    "copper": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer", "net", "polygon_mm"],
+        "properties": {
+          "layer": {"enum": ["top", "bottom"]},
+          "net": {"$ref": "#/$defs/name"},
+          "polygon_mm": {"$ref": "#/$defs/polygon"}
+        }
+      }
+    },
+    "vias": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x_mm", "y_mm", "hole_diameter_mm", "diameter_mm", "net", "type"],
+        "properties": {
+          "x_mm": {"$ref": "#/$defs/coordinate"},
+          "y_mm": {"$ref": "#/$defs/coordinate"},
+          "hole_diameter_mm": {"$ref": "#/$defs/positive"},
+          "diameter_mm": {"$ref": "#/$defs/positive"},
+          "net": {"$ref": "#/$defs/name"},
+          "type": {"const": "through"}
+        }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer", "text", "x_mm", "y_mm", "font_size_mm", "line_width_mm"],
+        "properties": {
+          "layer": {"enum": ["top_silkscreen", "bottom_silkscreen"]},
+          "text": {"type": "string", "minLength": 1, "maxLength": 256},
+          "x_mm": {"$ref": "#/$defs/coordinate"},
+          "y_mm": {"$ref": "#/$defs/coordinate"},
+          "font_size_mm": {"$ref": "#/$defs/positive"},
+          "line_width_mm": {"$ref": "#/$defs/positive"},
+          "rotation": {"type": "number", "minimum": -360, "maximum": 360}
+        }
+      }
+    },
+    "nets": {
+      "type": "array",
+      "maxItems": 10000,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    }
+  },
+  "$defs": {
+    "project_name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+    "coordinate": {"type": "number", "minimum": -10000, "maximum": 10000},
+    "positive": {"type": "number", "minimum": 0.001, "maximum": 10000},
+    "point": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/coordinate"}, {"$ref": "#/$defs/coordinate"}],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/point"}
+    }
+  }
+}
