@@ -9,7 +9,7 @@
 ## 项目概况
 
 - 技术栈：Python 3.12 + uv（`.venv` 在项目根目录，运行统一用 `uv run ...`）
-- 代码目录：`src/lc_eda/`
+- 代码目录：`src/lc_filter/`
 - 文档目录：`docs/`
 
 ## 文档目录
