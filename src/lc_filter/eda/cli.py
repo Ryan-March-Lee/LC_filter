@@ -87,10 +87,15 @@ class CLIClient:
             label,
         )
 
-    def open(self, path: Path | None = None, label: str = "open") -> str:
+    def open(
+        self, path: Path | None = None, label: str = "open", *, headless: bool = False
+    ) -> str:
         arguments = ["open"]
         if path is not None:
             arguments += ["--path", forward(path)]
+        # Be explicit: headless is opt-in because viewport PNG capture and
+        # unattended behavior must be validated separately for each client.
+        arguments += ["--headless", "true" if headless else "false"]
         return str(self.value(arguments, label)["sessionId"])
 
     def close_owned(self, session_id: str, label: str = "close") -> None:

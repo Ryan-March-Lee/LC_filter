@@ -37,6 +37,51 @@ def test_invalid_input_returns_nonzero_without_eda(tmp_path, monkeypatch, capsys
     assert result["ok"] is False
 
 
+def test_render_forwards_stage3_options(tmp_path, monkeypatch, capsys):
+    captured = {}
+
+    def fake_render(layout, output, **kwargs):
+        captured.update(kwargs)
+        return {"ok": True, "summary": "done", "project_index": "project.eprj3",
+                "artifact_paths": {"preview_png": "preview.png"},
+                "drc": {"passed": False, "totalCount": 2}}
+
+    monkeypatch.setattr("lc_filter.eda.__main__.render_layout", fake_render)
+    monkeypatch.setattr(sys, "argv", [
+        "lc-filter.eda", "render", str(ROOT / "examples" / "layout.json"),
+        "--output", str(tmp_path / "out"), "--headless", "--require-drc",
+    ])
+    assert main() == 0
+    assert captured["headless"] is True and captured["require_drc"] is True
+    assert json.loads(capsys.readouterr().out)["drc"]["violations"] == 2
+
+
+def test_render_failure_uses_current_report_stage(tmp_path, monkeypatch, capsys):
+    output = tmp_path / "out"
+    output.mkdir()
+    (output / "report.json").write_text(json.dumps({
+        "ok": False, "failure": {"stage": "export", "reason": "bad zip"}
+    }), encoding="utf-8")
+
+    def fail(*args, **kwargs):
+        raise renderer.AcceptanceError("bad zip")
+
+    monkeypatch.setattr("lc_filter.eda.__main__.render_layout", fail)
+    # Make the directory look new to main, as it was when this run started.
+    monkeypatch.setattr(sys, "argv", [
+        "lc-filter.eda", "render", str(ROOT / "examples" / "layout.json"),
+        "--output", str(output),
+    ])
+    original_iterdir = type(output).iterdir
+    monkeypatch.setattr(type(output), "iterdir", lambda self: iter(()))
+    try:
+        assert main() == 1
+        result = json.loads(capsys.readouterr().err)
+        assert result["stage"] == "export"
+    finally:
+        monkeypatch.setattr(type(output), "iterdir", original_iterdir)
+
+
 def test_validate_command(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lc-filter.eda", "validate", str(ROOT / "examples" / "layout.json")])
     assert main() == 0

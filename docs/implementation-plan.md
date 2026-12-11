@@ -3,7 +3,7 @@
 # 自动微带滤波器版图工具实施顺序
 
 > 日期：2026-12-11
-> 状态：阶段一、阶段二已完成实机验证；阶段二 56 项自动化测试全部通过，最终 `uv build` 成功。阶段三 PNG/Gerber/DRC 尚未执行。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)。
+> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)。
 > 相关调研：[CLI 版图链路调研](cli-layout-research.md)、[CLI 版图落地细节](cli-layout-pipeline.md)。
 > 阶段二文档：[layout.json 格式](layout-json.md)、[阶段二实现说明](dev/stage2-implementation.md)。
 > 阶段一记录：[实机验证](dev/stage1-verification.md)、[API 文档与实测差异](api-doc-discrepancies.md)。
@@ -165,12 +165,12 @@ src/lc_filter/eda/
 
 ### 验收标准
 
-- [ ] 工程重新打开后数据不丢失。
-- [ ] 端口、铜皮、板框和网络与 JSON 一致。
-- [ ] DRC 结果可追溯。
-- [ ] PNG 能用于人工检查。
-- [ ] Gerber 文件存在且非空。
-- [ ] 失败时提供明确阶段和原因。
+- [x] 工程重新打开后数据不丢失。
+- [x] 端口、铜皮、板框和网络与 JSON 一致。
+- [x] DRC 结果可追溯。
+- [x] PNG 能用于人工检查。
+- [x] Gerber 文件存在且非空。
+- [x] 失败时提供明确阶段和原因。
 
 ### 说明
 
@@ -178,9 +178,12 @@ DRC 通过不代表射频指标达标。电气性能仍需外部电磁仿真或�
 
 ### 阶段产出
 
-- 自动验收脚本；
-- PNG、Gerber、DRC 和日志输出；
-- 明确的成功/失败报告。
+- [x] 自动验收模块与 CLI：`acceptance.py` 及阶段三命令选项；
+- [x] PNG、Gerber、DRC 和日志输出；
+- [x] 明确的成功/失败报告，含失败阶段、产物大小和 SHA-256；
+- [x] [阶段三实现说明](dev/stage3-implementation.md)：71 项测试、普通/headless 实机结果及 DRC 门禁验证。
+
+> 当前验证：普通模式与 `--headless` 均成功重开、读回并导出；PNG 已人工查看，Gerber ZIP 含 12 个非空条目。样例 DRC 报告 6 项违规，默认成功摘要明确标注 DRC 未通过；`--require-drc` 实测以 `acceptance` 阶段失败并保留诊断产物。
 
 ## 5. 阶段四：接入滤波器计算
 
@@ -272,4 +275,4 @@ DRC 通过不代表射频指标达标。电气性能仍需外部电磁仿真或�
 
 ## 9. 下一步
 
-进入阶段三：在阶段二已通过的渲染与重新打开读回基础上，补充 PNG 导出、Gerber 导出及内容检查、PCB DRC、完整运行报告和失败阶段定位，并验证 headless 是否满足无人值守需求。
+进入阶段四：在阶段三已通过的保存验收、DRC 记录和 PNG/Gerber 导出基础上，接入第一种滤波器拓扑的参数计算，并将结果转换为 `layout.json` 后复用现有 EDA 链路。

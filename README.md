@@ -2,12 +2,13 @@
 
 基于嘉立创 EDA 专业版 CLI 的微带滤波器版图工具。
 
-当前进度：**阶段一（手工 JSON 最小工程验证）已完成实机验证**。实测客户端版本为
-JLCEDA Pro 4.1.128，验证记录见 [docs/dev/stage1-verification.md](docs/dev/stage1-verification.md)。
-**阶段二（严格 JSON 校验与 CLI 转译层）已完成自动化测试和实机验收**。阶段三的 PNG、Gerber 与 DRC 尚未执行。
+当前进度：**阶段一、阶段二、阶段三已完成实机验证**。实测客户端版本为
+JLCEDA Pro 4.1.128。阶段三已接入保存验收、PCB DRC、PNG/Gerber 导出、内容检查和失败阶段报告；
+71 项自动化测试通过，普通与 headless 模式均已实机跑通。阶段四滤波器计算尚未实现。
 
-阶段二输入格式见 [docs/layout-json.md](docs/layout-json.md)，模块、命令和验收状态见
-[docs/dev/stage2-implementation.md](docs/dev/stage2-implementation.md)。
+阶段二输入格式见 [docs/layout-json.md](docs/layout-json.md)，模块与命令见
+[docs/dev/stage2-implementation.md](docs/dev/stage2-implementation.md)，阶段三验收与 DRC 语义见
+[docs/dev/stage3-implementation.md](docs/dev/stage3-implementation.md)。
 
 ## 运行阶段一
 
@@ -24,7 +25,29 @@ JLCEDA Pro 4.1.128，验证记录见 [docs/dev/stage1-verification.md](docs/dev/
 
 CLI 默认位于 `D:\LC_EDA\lceda-pro\lceda-pro.exe`；其他安装位置可传 `--cli`。
 
-## 运行阶段二
+## 运行阶段二/三完整链路
+
+启动嘉立创 EDA 专业版客户端后，`render` 会依次完成创建、保存、重开读回、DRC、PNG/Gerber 导出和内容检查：
+
+```bash
+uv run python -m lc_filter.eda render examples/layout.json --output build/stage3
+```
+
+默认 DRC 违规会完整记录并明确提示，但不阻断工程与产物生成。若要求 DRC 必须通过：
+
+```bash
+uv run python -m lc_filter.eda render examples/layout.json --output build/stage3-required --require-drc
+```
+
+无人值守可使用 `--headless`；它隐藏本次重开的窗口，但仍要求客户端/bridge 正在运行：
+
+```bash
+uv run python -m lc_filter.eda render examples/layout.json --output build/stage3-headless --headless
+```
+
+输出包含工程、`preview.png`、`gerber.zip`、`drc.json`、`report.json` 和 `logs/`。输出目录必须为新目录或空目录，不会覆盖同名文件。DRC 通过不代表射频性能达标。
+
+## 阶段二基础命令
 
 项目命令入口 `lc-filter` 已接通。仅校验输入：
 
@@ -55,7 +78,7 @@ uv run pytest
 单多边形最多 1000 顶点、总顶点最多 10000，正尺寸最小 0.001 mm，并限制铜皮/通孔/文本/网络数量；
 非 UTF-8 输入返回 JSON 错误，mil 转换后的坍缩/零尺寸及孔径不小于外径也会被拒绝。
 
-当前验证状态：`uv run pytest` **56 项全部通过**；`--dry-run --preview-plan` 已验证可输出转译计划，最终 `uv build` 成功且 wheel 包含 Schema 与 JS 模板。
+阶段二当时验证状态：`uv run pytest` **56 项全部通过**；`--dry-run --preview-plan` 已验证可输出转译计划。阶段三最终回归为 **71 项全部通过**，`uv build` 成功且 wheel 包含 Schema 与全部 JS 模板。
 实机使用 JLCEDA Pro `4.1.128.eafc08c8` 运行成功，CLI 返回 `ok:true`：
 
 ```bash

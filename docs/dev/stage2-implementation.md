@@ -8,7 +8,7 @@
 
 ## 1. 当前状态
 
-阶段二已完成：**56 项自动化测试全部通过，最终 `uv build` 成功且 wheel 包含 Schema 与 JS 模板；JLCEDA Pro 4.1.128.eafc08c8 最终实机运行 live7 的渲染、保存、重新打开和增强读回验收成功**。阶段三的 PNG、Gerber 和 DRC 尚未执行。
+阶段二已完成：**56 项自动化测试全部通过，最终 `uv build` 成功且 wheel 包含 Schema 与 JS 模板；JLCEDA Pro 4.1.128.eafc08c8 最终实机运行 live7 的渲染、保存、重新打开和增强读回验收成功**。阶段三随后已完成，PNG、Gerber 和 DRC 的实机结果见 [阶段三实现说明](stage3-implementation.md)。
 
 | 项目 | 状态 |
 | --- | --- |
@@ -20,7 +20,7 @@
 | 打包 `uv build` | **最终版本通过**；已确认 wheel 包含 `layout.schema.json` 与 JS 模板 |
 | 客户端实机渲染 | **通过**：JLCEDA Pro `4.1.128.eafc08c8`，最终 live7 返回 `ok:true` |
 | 工程读回 | **通过**：对象数量、层、网络、几何、通孔尺寸、板框线宽及文本字号/线宽/旋转均符合预期 |
-| PNG/Gerber/DRC | **未执行**，保留给阶段三；不代表阶段二失败 |
+| PNG/Gerber/DRC | 阶段二结束时未执行；阶段三现已完成，详见 [阶段三实现说明](stage3-implementation.md) |
 
 最终成功工程：`build/stage2-live7/lc-stage2-two-layer/lc-filter-20261211-152342-612589.eprj3`。
 运行报告为 `build/stage2-live7/report.json`，逐步 CLI 日志位于 `build/stage2-live7/logs/`。
@@ -249,4 +249,4 @@ uv run pytest
 
 ### 9.4 阶段三边界
 
-阶段二已完成，但 **PNG、Gerber 和 DRC 尚未执行**。这些保留给阶段三；headless 无人值守和射频性能也仍按实施计划由后续阶段或独立验证承担。
+阶段二已完成；**PNG、Gerber 和 DRC 已由阶段三完成实机验证**，headless 也在本机 4.1.128 上验证通过。完整语义和结果见 [阶段三实现说明](stage3-implementation.md)。射频性能仍需外部电磁仿真或实测验证。
