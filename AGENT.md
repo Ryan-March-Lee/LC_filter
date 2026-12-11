@@ -20,6 +20,8 @@
 | [`docs/cli-layout-research.md`](docs/cli-layout-research.md) | 微带滤波器版图经 Python + CLI 生成的路线调研、文件格式、绘图 API、查看验收与实机验证清单 | 设计自动版图工具架构、确定输入输出格式、开始 EDA 适配开发之前 |
 | [`docs/cli-layout-pipeline.md`](docs/cli-layout-pipeline.md) | CLI 版图落地调研：可输入/不可输入的格式、`.epcb2` 记录、滤波器图元 API、三条落地路径、查看与验证方式、坑与待实测项 | 设计 Python→CLI 落图链路、选版图文件形态之前 |
 | [`docs/implementation-plan.md`](docs/implementation-plan.md) | 实施顺序：最小绘图验证、JSON 转译层、保存验收、滤波器计算、界面及各阶段验收标准 | 开始开发、确定当前阶段和完成标准之前 |
+| [`docs/dev/stage1-verification.md`](docs/dev/stage1-verification.md) | 阶段一实机验证记录：客户端版本、API 签名、产物、复现方法及文档差异 | 复现阶段一、排查 CLI/API 行为或开始阶段二之前 |
+| [`docs/api-doc-discrepancies.md`](docs/api-doc-discrepancies.md) | 4.1.128 文档与运行时差异：现象、复现、可行替代方案、原因确认状态及后续影响 | 调用立创 API 前、排查版本差异、升级客户端或开始阶段二任意多边形绘图时 |
 
 <!-- 新增文档时在上表追加一行；细节写进子文档，本文件保持简短。 -->
 

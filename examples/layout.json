@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "units": "mm",
+  "name": "lc-stage1-minimal",
+  "board": {
+    "outline_mm": [[0, 0], [30, 0], [30, 20], [0, 20]]
+  },
+  "layers": [
+    {"id": 1, "name": "TOP", "role": "signal"},
+    {"id": 3, "name": "TOP_SILKSCREEN", "role": "silkscreen"},
+    {"id": 11, "name": "BOARD_OUTLINE", "role": "outline"}
+  ],
+  "nets": ["RF_IN", "RF_OUT"],
+  "ports": [
+    {"name": "IN", "net": "RF_IN", "x_mm": 2.0, "y_mm": 10.0,
+     "pad_width_mm": 2.0, "pad_length_mm": 2.0, "layer": 1, "shape": "ELLIPSE"},
+    {"name": "OUT", "net": "RF_OUT", "x_mm": 28.0, "y_mm": 10.0,
+     "pad_width_mm": 2.0, "pad_length_mm": 2.0, "layer": 1, "shape": "ELLIPSE"}
+  ],
+  "copper": [
+    {"net": "RF_IN", "layer": 1,
+     "polygon_mm": [[2, 9], [15, 9], [15, 11], [2, 11]]}
+  ],
+  "texts": [
+    {"text": "LC FILTER STAGE1", "layer": 3, "x_mm": 3.0, "y_mm": 16.0,
+     "font_size_mm": 1.5, "line_width_mm": 0.15}
+  ]
+}
