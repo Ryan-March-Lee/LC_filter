@@ -1,6 +1,6 @@
 {
   "name": "lc-filter-designer",
-  "version": "0.1.3",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "EasyEDA Pro extension for parameterized microstrip filter layouts",

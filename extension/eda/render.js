@@ -52,7 +52,7 @@ async function findCurrentPcb() {
   }
   const directPcb = info?.data?.find((item) => item.itemType === 'PCB' && item.uuid);
   const boardPcb = info?.data?.find((item) => item.itemType === 'Board' && item.pcb?.uuid)?.pcb;
-  const pcb = directPcb ?? boardPcb;
+  const pcb = boardPcb ?? directPcb;
   if (pcb?.uuid) return { projectUuid: info.uuid, pcbUuid: pcb.uuid, created: false };
 
   if (info?.uuid && eda.dmt_Pcb?.getAllPcbsInfo) {
@@ -97,10 +97,35 @@ async function openCurrentPcb(options = {}) {
     target = await createProjectWithPcb(projectName);
   }
 
-  const tabId = await eda.dmt_EditorControl.openDocument(target.pcbUuid);
+  let tabId = await eda.dmt_EditorControl.openDocument(target.pcbUuid);
   if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId))) {
     throw new Error('PCB 文档未就绪');
   }
+
+  // EasyEDA Pro 4.1.128 automatically creates a Board/Schematic/PCB set when a
+  // free PCB is opened. Prefer that attached PCB and remove the empty free PCB
+  // created by this extension so the new project contains exactly one PCB.
+  if (target.created && eda.dmt_Board?.getAllBoardsInfo) {
+    await eda.dmt_Project.waitForReady(target.projectUuid);
+    const boards = await eda.dmt_Board.getAllBoardsInfo();
+    const attachedPcb = boards.find((item) => item.pcb?.uuid)?.pcb;
+    if (attachedPcb?.uuid && attachedPcb.uuid !== target.pcbUuid) {
+      target = { ...target, pcbUuid: attachedPcb.uuid };
+      const pcbs = await eda.dmt_Pcb.getAllPcbsInfo();
+      for (const pcb of pcbs) {
+        if (pcb.uuid !== target.pcbUuid) await eda.dmt_Pcb.deletePcb(pcb.uuid);
+      }
+      await eda.dmt_Project.waitForReady(target.projectUuid);
+
+      // Open the attached PCB after cleanup so it is the active document when
+      // drawing starts, even if deleting the free PCB closed the previous tab.
+      tabId = await eda.dmt_EditorControl.openDocument(attachedPcb.uuid);
+      if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId))) {
+        throw new Error('Board PCB 文档未就绪');
+      }
+    }
+  }
+
   return { ...target, tabId };
 }
 
@@ -110,10 +135,22 @@ export async function renderLayout(layout, options = {}) {
   onProgress('正在检查当前 PCB…');
   const target = await openCurrentPcb({ ...options, onProgress });
   onProgress('正在创建板框…');
-  const group = await eda.pcb_Document.beginCommandGroup('LC Filter 生成版图');
-  if (!group?.groupId) throw new Error('无法创建绘图命令组');
+  let group = null;
+  try {
+    group = await eda.pcb_Document.beginCommandGroup?.('LC Filter 生成版图');
+  } catch (error) {
+    console.warn('LC Filter command group unavailable, using direct drawing', error);
+  }
+  if (group && !group.groupId) group = null;
 
   const counts = { outline: 0, fills: 0, vias: 0, pads: 0, texts: 0 };
+  const createdIds = [];
+  const createPrimitive = async (value, label) => {
+    const primitive = requireObject(await value, label);
+    const id = primitive.getState_PrimitiveId?.();
+    if (id) createdIds.push(id);
+    return primitive;
+  };
   let committed = false;
   try {
     if (addOutline) {
@@ -121,7 +158,10 @@ export async function renderLayout(layout, options = {}) {
         eda.pcb_MathPolygon.createPolygon(sourceFromPoints(layout.board.outline_mm)),
         '板框',
       );
-      requireObject(await eda.pcb_PrimitivePolyline.create('', LAYER_IDS.outline, polygon, 10, false), '板框');
+      await createPrimitive(
+        eda.pcb_PrimitivePolyline.create('', LAYER_IDS.outline, polygon, 10, false),
+        '板框',
+      );
       counts.outline = 1;
     }
 
@@ -133,8 +173,8 @@ export async function renderLayout(layout, options = {}) {
         eda.pcb_MathPolygon.createComplexPolygon([sourceFromPoints(item.polygon_mm)]),
         `铜皮 ${item.net}`,
       );
-      requireObject(
-        await eda.pcb_PrimitiveFill.create(LAYER_IDS[item.layer], complexPolygon, item.net, 0, 10, false),
+      await createPrimitive(
+        eda.pcb_PrimitiveFill.create(LAYER_IDS[item.layer], complexPolygon, item.net, 0, 10, false),
         `铜皮 ${item.net}`,
       );
       counts.fills++;
@@ -142,8 +182,8 @@ export async function renderLayout(layout, options = {}) {
 
     for (const item of layout.vias || []) {
       if (item.type !== 'through') throw new Error(`不支持的过孔类型：${item.type}`);
-      requireObject(
-        await eda.pcb_PrimitiveVia.create(
+      await createPrimitive(
+        eda.pcb_PrimitiveVia.create(
           item.net,
           toMil(item.x_mm),
           toMil(item.y_mm),
@@ -158,8 +198,8 @@ export async function renderLayout(layout, options = {}) {
     for (const item of layout.pads || []) {
       if (!LAYER_IDS[item.layer]) throw new Error(`未知焊盘层：${item.layer}`);
       if (item.shape !== 'ELLIPSE') throw new Error(`不支持的焊盘外形：${item.shape}`);
-      requireObject(
-        await eda.pcb_PrimitivePad.create(
+      await createPrimitive(
+        eda.pcb_PrimitivePad.create(
           LAYER_IDS[item.layer],
           item.pad_number,
           toMil(item.x_mm),
@@ -182,8 +222,8 @@ export async function renderLayout(layout, options = {}) {
     for (const item of layout.texts || []) {
       const layer = LAYER_IDS[item.layer];
       if (!layer) throw new Error(`未知文本层：${item.layer}`);
-      requireObject(
-        await eda.pcb_PrimitiveString.create(
+      await createPrimitive(
+        eda.pcb_PrimitiveString.create(
           layer,
           toMil(item.x_mm),
           toMil(item.y_mm),
@@ -203,21 +243,31 @@ export async function renderLayout(layout, options = {}) {
       counts.texts++;
     }
 
-    onProgress('正在提交绘图命令组…');
-    if (!(await eda.pcb_Document.commitCommandGroup(group.groupId))) {
-      throw new Error('提交绘图命令组失败');
+    if (group) {
+      onProgress('正在提交绘图命令组…');
+      if (!(await eda.pcb_Document.commitCommandGroup(group.groupId))) {
+        throw new Error('提交绘图命令组失败');
+      }
+      committed = true;
     }
-    committed = true;
 
     onProgress('正在保存 PCB…');
     if (!(await eda.pcb_Document.save())) throw new Error('PCB 保存失败');
-    return { ok: true, saved: true, ...target, counts };
+    return { ok: true, saved: true, ...target, counts, usedCommandGroup: Boolean(group) };
   } catch (error) {
     if (!committed) {
-      try {
-        await eda.pcb_Document.rollbackCommandGroup(group.groupId);
-      } catch (rollbackError) {
-        console.error('LC Filter rollback failed', rollbackError);
+      if (group?.groupId) {
+        try {
+          await eda.pcb_Document.rollbackCommandGroup(group.groupId);
+        } catch (rollbackError) {
+          console.error('LC Filter rollback failed', rollbackError);
+        }
+      } else if (createdIds.length && eda.pcb_PrimitiveObject?.delete) {
+        try {
+          await eda.pcb_PrimitiveObject.delete(createdIds);
+        } catch (rollbackError) {
+          console.error('LC Filter direct rollback failed', rollbackError);
+        }
       }
     }
     throw error;

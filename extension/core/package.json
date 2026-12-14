@@ -1,6 +1,6 @@
 {
   "name": "@lc-filter/core",
-  "version": "0.1.3",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "Browser-compatible JavaScript port of the LC filter synthesis core",

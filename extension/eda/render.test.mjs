@@ -14,9 +14,11 @@ const layout = {
   nets: ['RF'],
 };
 
-function mockEda({ failFill = false, currentPcb = true } = {}) {
+function mockEda({ failFill = false, currentPcb = true, autoBoardOnOpen = false, commandGroupAvailable = true } = {}) {
   const calls = [];
-  const primitive = () => ({});
+  let primitiveCounter = 0;
+  const primitive = () => ({ getState_PrimitiveId: () => `primitive-${++primitiveCounter}` });
+  let autoBoardCreated = false;
   globalThis.eda = {
     dmt_Project: {
       getCurrentProjectInfo: async () => currentPcb
@@ -27,12 +29,25 @@ function mockEda({ failFill = false, currentPcb = true } = {}) {
       openProject: async (uuid) => { calls.push(['openProject', uuid]); return true; },
     },
     dmt_Pcb: {
-      getAllPcbsInfo: async () => currentPcb ? [{ uuid: 'pcb' }] : [],
+      getAllPcbsInfo: async () => {
+        if (currentPcb) return [{ uuid: 'pcb' }];
+        return autoBoardCreated
+          ? [{ uuid: 'new-pcb' }, { uuid: 'board-pcb', parentBoardName: 'Board1' }]
+          : [];
+      },
       createPcb: async () => { calls.push(['createPcb']); return 'new-pcb'; },
       getPcbInfo: async (uuid) => ({ uuid, name: 'PCB1' }),
+      deletePcb: async (uuid) => { calls.push(['deletePcb', uuid]); return true; },
+    },
+    dmt_Board: {
+      getAllBoardsInfo: async () => autoBoardCreated ? [{ pcb: { uuid: 'board-pcb' } }] : [],
     },
     dmt_EditorControl: {
-      openDocument: async (uuid) => { calls.push(['open', uuid]); return 'tab'; },
+      openDocument: async (uuid) => {
+        calls.push(['open', uuid]);
+        if (autoBoardOnOpen && uuid === 'new-pcb') autoBoardCreated = true;
+        return 'tab';
+      },
       waitForDocumentReady: async () => true,
     },
     pcb_Document: {
@@ -40,6 +55,9 @@ function mockEda({ failFill = false, currentPcb = true } = {}) {
       commitCommandGroup: async (id) => { calls.push(['commit', id]); return true; },
       rollbackCommandGroup: async (id) => { calls.push(['rollback', id]); return true; },
       save: async () => { calls.push(['save']); return true; },
+    },
+    pcb_PrimitiveObject: {
+      delete: async (ids) => { calls.push(['deletePrimitives', ids]); return true; },
     },
     pcb_MathPolygon: {
       createPolygon: (source) => { calls.push(['polygon', source]); return {}; },
@@ -51,6 +69,7 @@ function mockEda({ failFill = false, currentPcb = true } = {}) {
     pcb_PrimitivePad: { create: async (...args) => { calls.push(['pad', ...args]); return primitive(); } },
     pcb_PrimitiveString: { create: async (...args) => { calls.push(['text', ...args]); return primitive(); } },
   };
+  if (!commandGroupAvailable) delete globalThis.eda.pcb_Document.beginCommandGroup;
   return calls;
 }
 
@@ -91,6 +110,15 @@ test('renderLayout rolls back the command group when creation fails', async () =
   assert.ok(!calls.some(([name]) => name === 'commit'));
 });
 
+test('renderLayout draws directly and removes created primitives when command groups are unavailable', async () => {
+  const calls = mockEda({ failFill: true, commandGroupAvailable: false });
+  await assert.rejects(renderLayout(layout), /fill failed/);
+  assert.ok(!calls.some(([name]) => name === 'begin'));
+  const deletion = calls.find(([name]) => name === 'deletePrimitives');
+  assert.ok(deletion);
+  assert.deepEqual(deletion[1], ['primitive-1']);
+});
+
 test('renderLayout creates a named project and PCB when none is open', async () => {
   const calls = mockEda({ currentPcb: false });
   let requested = false;
@@ -108,6 +136,16 @@ test('renderLayout creates a named project and PCB when none is open', async () 
   assert.ok(calls.some(([name, uuid]) => name === 'openProject' && uuid === 'new-project'));
   assert.ok(calls.some(([name]) => name === 'createPcb'));
   assert.ok(calls.some(([name, uuid]) => name === 'open' && uuid === 'new-pcb'));
+});
+
+test('renderLayout uses the attached Board PCB and removes the empty free PCB', async () => {
+  const calls = mockEda({ currentPcb: false, autoBoardOnOpen: true });
+  const result = await renderLayout(layout, {
+    requestProjectName: async () => 'My RF Filter',
+  });
+  assert.equal(result.pcbUuid, 'board-pcb');
+  assert.ok(calls.some(([name, uuid]) => name === 'open' && uuid === 'board-pcb'));
+  assert.ok(calls.some(([name, uuid]) => name === 'deletePcb' && uuid === 'new-pcb'));
 });
 
 test('renderLayout does not create anything when the project prompt is cancelled', async () => {
