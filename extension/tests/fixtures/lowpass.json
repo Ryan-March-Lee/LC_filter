@@ -1,0 +1,345 @@
+{
+  "params": {
+    "topology": "lowpass",
+    "cutoff_hz": 2000000000.0,
+    "er": 4.4,
+    "height_mm": 0.8,
+    "order": 3,
+    "ripple_db": 0.1,
+    "z0_ohm": 50.0,
+    "z_high_ohm": 100.0,
+    "z_low_ohm": 25.0,
+    "feed_length_mm": 5.0,
+    "board_margin_mm": 2.0,
+    "thickness_mm": 0.035,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0
+  },
+  "design": {
+    "cutoff_hz": 2000000000.0,
+    "order": 3,
+    "ripple_db": 0.1,
+    "z0_ohm": 50.0,
+    "er": 4.4,
+    "height_mm": 0.8,
+    "z_high_ohm": 100.0,
+    "z_low_ohm": 25.0,
+    "thickness_mm": 0.035,
+    "g_values": [
+      1.0,
+      1.0315851425078761,
+      1.1474003299537219,
+      1.031585142507876,
+      1.0
+    ],
+    "sections": [
+      {
+        "kind": "feed",
+        "z0_ohm": 50.0,
+        "width_mm": 1.4901327920933605,
+        "length_mm": 5.0,
+        "electrical_length_deg": 21.963232401858193,
+        "element_value": 0.0
+      },
+      {
+        "kind": "series",
+        "z0_ohm": 100.0,
+        "width_mm": 0.3120160154712737,
+        "length_mm": 6.508561700946752,
+        "electrical_length_deg": 27.284347476886648,
+        "element_value": 4.104546866257144e-09
+      },
+      {
+        "kind": "shunt",
+        "z0_ohm": 25.0,
+        "width_mm": 4.156873685370529,
+        "length_mm": 6.4914956150777465,
+        "electrical_length_deg": 29.842900416031874,
+        "element_value": 1.8261443421740654e-12
+      },
+      {
+        "kind": "series",
+        "z0_ohm": 100.0,
+        "width_mm": 0.3120160154712737,
+        "length_mm": 6.508561700946752,
+        "electrical_length_deg": 27.284347476886648,
+        "element_value": 4.1045468662571436e-09
+      },
+      {
+        "kind": "feed",
+        "z0_ohm": 50.0,
+        "width_mm": 1.4901327920933605,
+        "length_mm": 5.0,
+        "electrical_length_deg": 21.963232401858193,
+        "element_value": 0.0
+      }
+    ]
+  },
+  "layout": {
+    "schema_version": 2,
+    "units": "mm",
+    "name": "lc-stepped-lowpass",
+    "board": {
+      "outline_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          33.508619,
+          0.0
+        ],
+        [
+          33.508619,
+          8.156874
+        ],
+        [
+          0.0,
+          8.156874
+        ]
+      ]
+    },
+    "copper": [
+      {
+        "layer": "top",
+        "net": "RF",
+        "polygon_mm": [
+          [
+            2.0,
+            4.823503
+          ],
+          [
+            7.0,
+            4.823503
+          ],
+          [
+            7.0,
+            4.234445
+          ],
+          [
+            13.508562,
+            4.234445
+          ],
+          [
+            13.508562,
+            6.156874
+          ],
+          [
+            20.000057,
+            6.156874
+          ],
+          [
+            20.000057,
+            4.234445
+          ],
+          [
+            26.508619,
+            4.234445
+          ],
+          [
+            26.508619,
+            4.823503
+          ],
+          [
+            31.508619,
+            4.823503
+          ],
+          [
+            31.508619,
+            3.33337
+          ],
+          [
+            26.508619,
+            3.33337
+          ],
+          [
+            26.508619,
+            3.922429
+          ],
+          [
+            20.000057,
+            3.922429
+          ],
+          [
+            20.000057,
+            2.0
+          ],
+          [
+            13.508562,
+            2.0
+          ],
+          [
+            13.508562,
+            3.922429
+          ],
+          [
+            7.0,
+            3.922429
+          ],
+          [
+            7.0,
+            3.33337
+          ],
+          [
+            2.0,
+            3.33337
+          ]
+        ]
+      },
+      {
+        "layer": "bottom",
+        "net": "GND",
+        "polygon_mm": [
+          [
+            0.5,
+            0.5
+          ],
+          [
+            33.008619,
+            0.5
+          ],
+          [
+            33.008619,
+            7.656874
+          ],
+          [
+            0.5,
+            7.656874
+          ]
+        ]
+      }
+    ],
+    "vias": [],
+    "pads": [
+      {
+        "layer": "top",
+        "pad_number": "P1",
+        "x_mm": 2.0,
+        "y_mm": 4.078437,
+        "length_mm": 1.890133,
+        "width_mm": 1.890133,
+        "net": "RF",
+        "shape": "ELLIPSE"
+      },
+      {
+        "layer": "top",
+        "pad_number": "P2",
+        "x_mm": 31.508619,
+        "y_mm": 4.078437,
+        "length_mm": 1.890133,
+        "width_mm": 1.890133,
+        "net": "RF",
+        "shape": "ELLIPSE"
+      },
+      {
+        "layer": "bottom",
+        "pad_number": "GND1",
+        "x_mm": 2.0,
+        "y_mm": 2.0,
+        "length_mm": 1.5,
+        "width_mm": 1.5,
+        "net": "GND",
+        "shape": "ELLIPSE"
+      }
+    ],
+    "texts": [
+      {
+        "layer": "top_silkscreen",
+        "text": "LPF n=3 fc=2.00GHz Z0=50",
+        "x_mm": 2.0,
+        "y_mm": 7.156874,
+        "font_size_mm": 1.2,
+        "line_width_mm": 0.15
+      }
+    ],
+    "nets": [
+      "RF",
+      "GND"
+    ]
+  },
+  "report": {
+    "filter": {
+      "type": "stepped_impedance_lowpass",
+      "order": 3,
+      "ripple_db": 0.1,
+      "cutoff_hz": 2000000000.0,
+      "z0_ohm": 50.0,
+      "er": 4.4,
+      "height_mm": 0.8,
+      "thickness_mm": 0.035,
+      "z_high_ohm": 100.0,
+      "z_low_ohm": 25.0
+    },
+    "prototype_g_values": [
+      1.0,
+      1.031585,
+      1.1474,
+      1.031585,
+      1.0
+    ],
+    "sections": [
+      {
+        "index": 0,
+        "kind": "feed",
+        "z0_ohm": 50.0,
+        "width_mm": 1.490133,
+        "length_mm": 5.0,
+        "electrical_length_deg": 21.963232,
+        "element_value": 0.0
+      },
+      {
+        "index": 1,
+        "kind": "series",
+        "z0_ohm": 100.0,
+        "width_mm": 0.312016,
+        "length_mm": 6.508562,
+        "electrical_length_deg": 27.284347,
+        "element_value": 4.104546866257144e-09
+      },
+      {
+        "index": 2,
+        "kind": "shunt",
+        "z0_ohm": 25.0,
+        "width_mm": 4.156874,
+        "length_mm": 6.491496,
+        "electrical_length_deg": 29.8429,
+        "element_value": 1.8261443421740654e-12
+      },
+      {
+        "index": 3,
+        "kind": "series",
+        "z0_ohm": 100.0,
+        "width_mm": 0.312016,
+        "length_mm": 6.508562,
+        "electrical_length_deg": 27.284347,
+        "element_value": 4.1045468662571436e-09
+      },
+      {
+        "index": 4,
+        "kind": "feed",
+        "z0_ohm": 50.0,
+        "width_mm": 1.490133,
+        "length_mm": 5.0,
+        "electrical_length_deg": 21.963232,
+        "element_value": 0.0
+      }
+    ],
+    "totals": {
+      "total_length_mm": 29.508619,
+      "max_width_mm": 4.156874,
+      "max_section_angle_deg": 29.8429
+    }
+  },
+  "summary": {
+    "ok": true,
+    "topology": "stepped_lowpass",
+    "layout": "layout.json",
+    "report": "report.json",
+    "order": 3,
+    "cutoff_hz": 2000000000.0,
+    "thickness_mm": 0.035,
+    "total_length_mm": 29.5086,
+    "max_width_mm": 4.1569,
+    "max_section_angle_deg": 29.84
+  }
+}

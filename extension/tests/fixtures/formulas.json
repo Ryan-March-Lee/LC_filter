@@ -1,0 +1,423 @@
+{
+  "constants": {
+    "ETA0": 376.730313668,
+    "C_MM_PER_S": 299792458000.0
+  },
+  "microstrip": [
+    {
+      "width_mm": 3.0,
+      "height_mm": 1.6,
+      "relative_permittivity": 4.4,
+      "z0_ohm": 50.62123778399393,
+      "effective_permittivity": 3.3249324287797366,
+      "thickness_mm": 0.0,
+      "frequency_hz": 0.0,
+      "z0_static_ohm": 50.62123778399393,
+      "eps_eff_static": 3.3249324287797366,
+      "characteristic_impedance_static": 50.62123778399393,
+      "effective_permittivity_static": 3.3249324287797366,
+      "open_end_extension_mm": 0.6230170107275176,
+      "synthesized_width_mm": 3.000000004632616
+    },
+    {
+      "width_mm": 3.0,
+      "height_mm": 1.6,
+      "relative_permittivity": 4.4,
+      "z0_ohm": 50.171399607571296,
+      "effective_permittivity": 3.328986977410663,
+      "thickness_mm": 0.035,
+      "frequency_hz": 0.0,
+      "z0_static_ohm": 50.171399607571296,
+      "eps_eff_static": 3.328986977410663,
+      "characteristic_impedance_static": 50.171399607571296,
+      "effective_permittivity_static": 3.328986977410663,
+      "open_end_extension_mm": 0.624523285354924,
+      "synthesized_width_mm": 3.000000004632616
+    },
+    {
+      "width_mm": 3.0,
+      "height_mm": 1.6,
+      "relative_permittivity": 4.4,
+      "z0_ohm": 52.77536824399878,
+      "effective_permittivity": 3.6252070595793717,
+      "thickness_mm": 0.035,
+      "frequency_hz": 10000000000.0,
+      "z0_static_ohm": 50.171399607571296,
+      "eps_eff_static": 3.328986977410663,
+      "characteristic_impedance_static": 50.171399607571296,
+      "effective_permittivity_static": 3.328986977410663,
+      "open_end_extension_mm": 0.624523285354924,
+      "synthesized_width_mm": 3.000000004632616
+    },
+    {
+      "width_mm": 0.1,
+      "height_mm": 0.8,
+      "relative_permittivity": 4.2,
+      "z0_ohm": 148.70752527463912,
+      "effective_permittivity": 2.8159420355737237,
+      "thickness_mm": 0.0,
+      "frequency_hz": 2400000000.0,
+      "z0_static_ohm": 148.73484874629168,
+      "eps_eff_static": 2.811455386421379,
+      "characteristic_impedance_static": 148.73484874629168,
+      "effective_permittivity_static": 2.811455386421379,
+      "open_end_extension_mm": 0.16890028232552376,
+      "synthesized_width_mm": 0.09999999964612427
+    },
+    {
+      "width_mm": 1.0,
+      "height_mm": 0.8,
+      "relative_permittivity": 9.6,
+      "z0_ohm": 43.46325121696797,
+      "effective_permittivity": 6.7165500479806575,
+      "thickness_mm": 0.035,
+      "frequency_hz": 2400000000.0,
+      "z0_static_ohm": 43.49730687067597,
+      "eps_eff_static": 6.640810066422966,
+      "characteristic_impedance_static": 43.49730687067597,
+      "effective_permittivity_static": 6.640810066422966,
+      "open_end_extension_mm": 0.2666016976143749,
+      "synthesized_width_mm": 0.9999999989966943
+    },
+    {
+      "width_mm": 4.0,
+      "height_mm": 0.5,
+      "relative_permittivity": 2.2,
+      "z0_ohm": 24.55693384774099,
+      "effective_permittivity": 1.993492874048956,
+      "thickness_mm": 0.017,
+      "frequency_hz": 5800000000.0,
+      "z0_static_ohm": 24.521305243353677,
+      "eps_eff_static": 1.9801825550108267,
+      "characteristic_impedance_static": 24.521305243353677,
+      "effective_permittivity_static": 1.9801825550108267,
+      "open_end_extension_mm": 0.2562267327085093,
+      "synthesized_width_mm": 3.99999999627471
+    }
+  ],
+  "microstrip_synthesis": [
+    {
+      "target_ohm": 20.0,
+      "width_mm": 5.532316614369403
+    },
+    {
+      "target_ohm": 50.0,
+      "width_mm": 1.4900778008755862
+    },
+    {
+      "target_ohm": 100.0,
+      "width_mm": 0.31199238225325354
+    },
+    {
+      "target_ohm": 150.0,
+      "width_mm": 0.05660201517707334
+    }
+  ],
+  "length_utilities": [
+    {
+      "frequency_hz": 1000000000.0,
+      "eps_eff": 4.0,
+      "length_deg": 90.0,
+      "length_mm": 12.5,
+      "guided_wavelength_mm": 149.896229,
+      "electrical_length_deg_to_mm": 37.47405725,
+      "physical_length_mm_to_deg": 30.020768567833688
+    }
+  ],
+  "prototype": [
+    {
+      "order": 1,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        0.30525665168734356,
+        1.0
+      ]
+    },
+    {
+      "order": 2,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        0.8430688382152027,
+        0.6220154219920723,
+        1.355382532984766
+      ]
+    },
+    {
+      "order": 3,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        1.0315851425078761,
+        1.1474003299537219,
+        1.031585142507876,
+        1.0
+      ]
+    },
+    {
+      "order": 4,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        1.1088122655091426,
+        1.3061831262133992,
+        1.770377794149077,
+        0.8180806809332,
+        1.355382532984766
+      ]
+    },
+    {
+      "order": 5,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        1.1468378278006446,
+        1.371209987510143,
+        1.975027577855714,
+        1.3712099875101427,
+        1.1468378278006448,
+        1.0
+      ]
+    },
+    {
+      "order": 6,
+      "ripple_db": 0.1,
+      "chebyshev": [
+        1.0,
+        1.1681356977007933,
+        1.4039673621369897,
+        2.0562348736722798,
+        1.5170882194741937,
+        1.9029128395211719,
+        0.8618494552444737,
+        1.355382532984766
+      ]
+    },
+    {
+      "order": 1,
+      "butterworth": [
+        1.0,
+        2.0,
+        1.0
+      ]
+    },
+    {
+      "order": 2,
+      "butterworth": [
+        1.0,
+        1.4142135623730951,
+        1.4142135623730951,
+        1.0
+      ]
+    },
+    {
+      "order": 3,
+      "butterworth": [
+        1.0,
+        0.9999999999999999,
+        2.0,
+        0.9999999999999999,
+        1.0
+      ]
+    },
+    {
+      "order": 4,
+      "butterworth": [
+        1.0,
+        0.7653668647301796,
+        1.8477590650225735,
+        1.8477590650225735,
+        0.7653668647301798,
+        1.0
+      ]
+    },
+    {
+      "order": 5,
+      "butterworth": [
+        1.0,
+        0.6180339887498948,
+        1.618033988749895,
+        2.0,
+        1.618033988749895,
+        0.618033988749895,
+        1.0
+      ]
+    }
+  ],
+  "inverters": [
+    {
+      "order": 3,
+      "fbw": 0.1,
+      "values": [
+        0.39021809035225113,
+        0.14438093586240539,
+        0.1443809358624054,
+        0.3902180903522512
+      ]
+    },
+    {
+      "order": 5,
+      "fbw": 0.08,
+      "values": [
+        0.33101976595439714,
+        0.10020903393863623,
+        0.07636094564337792,
+        0.07636094564337793,
+        0.10020903393863623,
+        0.33101976595439714
+      ]
+    },
+    {
+      "order": 4,
+      "fbw": 0.2,
+      "values": [
+        0.532287080996977,
+        0.26104707265722427,
+        0.20659264757717158,
+        0.26104707265722427,
+        0.5322870809969769
+      ]
+    }
+  ],
+  "coupled_analysis": [
+    {
+      "width_mm": 0.5,
+      "spacing_mm": 0.25,
+      "height_mm": 0.5,
+      "er": 10.0,
+      "thickness_mm": 0.0,
+      "frequency_hz": 0.0,
+      "z0e_ohm": 59.070139883629906,
+      "z0o_ohm": 36.9262667912025,
+      "eps_eff_even": 7.272124064543229,
+      "eps_eff_odd": 5.843482294489317,
+      "z0e_static_ohm": 59.070139883629906,
+      "z0o_static_ohm": 36.9262667912025,
+      "eps_eff_even_static": 7.272124064543229,
+      "eps_eff_odd_static": 5.843482294489317
+    },
+    {
+      "width_mm": 1.0,
+      "spacing_mm": 0.3,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.0,
+      "frequency_hz": 0.0,
+      "z0e_ohm": 78.07944645169303,
+      "z0o_ohm": 45.60530830598748,
+      "eps_eff_even": 3.4390695740203663,
+      "eps_eff_odd": 2.844353279892198,
+      "z0e_static_ohm": 78.07944645169303,
+      "z0o_static_ohm": 45.60530830598748,
+      "eps_eff_even_static": 3.4390695740203663,
+      "eps_eff_odd_static": 2.844353279892198
+    },
+    {
+      "width_mm": 1.0,
+      "spacing_mm": 0.3,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.035,
+      "frequency_hz": 0.0,
+      "z0e_ohm": 78.56255865804286,
+      "z0o_ohm": 45.09905560125922,
+      "eps_eff_even": 3.4367878017858966,
+      "eps_eff_odd": 2.8623658041308575,
+      "z0e_static_ohm": 78.56255865804286,
+      "z0o_static_ohm": 45.09905560125922,
+      "eps_eff_even_static": 3.4367878017858966,
+      "eps_eff_odd_static": 2.8623658041308575
+    },
+    {
+      "width_mm": 1.0,
+      "spacing_mm": 0.3,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.035,
+      "frequency_hz": 10000000000.0,
+      "z0e_ohm": 79.51158420208623,
+      "z0o_ohm": 44.59407153406065,
+      "eps_eff_even": 3.600352862078049,
+      "eps_eff_odd": 2.8819580865611236,
+      "z0e_static_ohm": 78.56255865804286,
+      "z0o_static_ohm": 45.09905560125922,
+      "eps_eff_even_static": 3.4367878017858966,
+      "eps_eff_odd_static": 2.8623658041308575
+    },
+    {
+      "width_mm": 2.0,
+      "spacing_mm": 0.6,
+      "height_mm": 1.6,
+      "er": 4.4,
+      "thickness_mm": 0.035,
+      "frequency_hz": 2400000000.0,
+      "z0e_ohm": 78.36826252405922,
+      "z0o_ohm": 45.0465309492936,
+      "eps_eff_even": 3.5110309145592886,
+      "eps_eff_odd": 2.8580492928466366,
+      "z0e_static_ohm": 78.33420412433395,
+      "z0o_static_ohm": 45.325733203346125,
+      "eps_eff_even_static": 3.4392442238008885,
+      "eps_eff_odd_static": 2.854010766307162
+    }
+  ],
+  "coupled_synthesis": [
+    {
+      "z0e_ohm": 70.6,
+      "z0o_ohm": 39.2,
+      "width_mm": 0.9030687463861002,
+      "spacing_mm": 0.11795090866428547,
+      "height_mm": 0.508,
+      "er": 3.55,
+      "thickness_mm": 0.0,
+      "frequency_hz": 0.0,
+      "eps_eff_even": 2.9075928907232016,
+      "eps_eff_odd": 2.412908311491986,
+      "z0e_static_ohm": 70.59999999999964,
+      "z0o_static_ohm": 39.20000000000332
+    },
+    {
+      "z0e_ohm": 58.3,
+      "z0o_ohm": 43.8,
+      "width_mm": 1.4541261076137966,
+      "spacing_mm": 0.7184846200747002,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.035,
+      "frequency_hz": 2400000000.0,
+      "eps_eff_even": 3.579563440106449,
+      "eps_eff_odd": 3.021552324036605,
+      "z0e_static_ohm": 58.339878136972736,
+      "z0o_static_ohm": 43.95617380633442
+    },
+    {
+      "z0e_ohm": 77.1,
+      "z0o_ohm": 38.1,
+      "width_mm": 1.0911175062070884,
+      "spacing_mm": 0.15286402889664752,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.035,
+      "frequency_hz": 2400000000.0,
+      "eps_eff_even": 3.4823990759213723,
+      "eps_eff_odd": 2.8455976971018266,
+      "z0e_static_ohm": 77.14192730252147,
+      "z0o_static_ohm": 38.20751227820159
+    },
+    {
+      "z0e_ohm": 51.0,
+      "z0o_ohm": 49.0,
+      "width_mm": 1.531750165156887,
+      "spacing_mm": 3.287334417959094,
+      "height_mm": 0.8,
+      "er": 4.4,
+      "thickness_mm": 0.0,
+      "frequency_hz": 0.0,
+      "eps_eff_even": 3.4337608875521695,
+      "eps_eff_odd": 3.2281545374916134,
+      "z0e_static_ohm": 51.000000000000526,
+      "z0o_static_ohm": 48.99999999999941
+    }
+  ]
+}

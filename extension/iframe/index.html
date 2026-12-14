@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LC Filter 滤波器设计器</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>LC Filter</h1>
+      <p>微带滤波器综合 → 当前 PCB 版图</p>
+    </div>
+    <span class="version">v0.1.3</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>滤波器指标</h2>
+      <div class="field">
+        <label for="topology">拓扑</label>
+        <select id="topology">
+          <option value="lowpass">阶跃阻抗低通</option>
+          <option value="bandpass">平行耦合带通</option>
+        </select>
+      </div>
+
+      <div id="lowpassFields" class="field-grid">
+        <div class="field">
+          <label for="cutoffGHz">截止频率 (GHz)</label>
+          <input id="cutoffGHz" type="number" value="2" min="0.001" step="0.001" />
+        </div>
+        <div class="field">
+          <label for="zHigh">高阻线 (Ω)</label>
+          <input id="zHigh" type="number" value="100" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="zLow">低阻线 (Ω)</label>
+          <input id="zLow" type="number" value="25" min="1" step="1" />
+        </div>
+      </div>
+
+      <div id="bandpassFields" class="field-grid" hidden>
+        <div class="field">
+          <label for="centerGHz">中心频率 (GHz)</label>
+          <input id="centerGHz" type="number" value="2.4" min="0.001" step="0.001" />
+        </div>
+        <div class="field">
+          <label for="fbwPercent">相对带宽 (%)</label>
+          <input id="fbwPercent" type="number" value="10" min="0.1" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="minGapMm">最小耦合间距 (mm)</label>
+          <input id="minGapMm" type="number" value="0.1" min="0.01" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="maxGapMm">最大耦合间距 (mm)</label>
+          <input id="maxGapMm" type="number" value="5" min="0.01" step="0.01" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="order">阶数</label>
+          <input id="order" type="number" value="3" min="1" max="9" step="1" />
+        </div>
+        <div class="field">
+          <label for="rippleDb">纹波 (dB)</label>
+          <input id="rippleDb" type="number" value="0.1" min="0.001" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="z0">端口阻抗 (Ω)</label>
+          <input id="z0" type="number" value="50" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="er">介质相对介电常数 εr</label>
+          <input id="er" type="number" value="4.4" min="1" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="heightMm">介质厚度 (mm)</label>
+          <input id="heightMm" type="number" value="0.8" min="0.01" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="thicknessMm">铜厚 (mm)</label>
+          <input id="thicknessMm" type="number" value="0.035" min="0" step="0.005" />
+        </div>
+        <div class="field">
+          <label for="feedMm">馈线长度 (mm)</label>
+          <input id="feedMm" type="number" value="5" min="0.1" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="boardMarginMm">板框余量 (mm)</label>
+          <input id="boardMarginMm" type="number" value="2" min="0.1" step="0.1" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>放置位置</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label for="originXmm">原点 X (mm)</label>
+          <input id="originXmm" type="number" value="0" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="originYmm">原点 Y (mm)</label>
+          <input id="originYmm" type="number" value="0" step="0.1" />
+        </div>
+      </div>
+      <label class="checkbox">
+        <input id="addOutline" type="checkbox" checked />
+        同时生成板框（已有板框时可关闭）
+      </label>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>版图预览</h2>
+      <div class="preview-wrap">
+        <svg id="previewSvg" viewBox="0 0 100 100" hidden aria-label="滤波器版图预览"></svg>
+        <p id="previewEmpty" class="muted">点击“预览”计算并查看版图。</p>
+      </div>
+      <div id="summary" class="summary-grid"></div>
+    </section>
+
+    <div id="status" class="status" data-state="idle" role="status">
+      <span class="status-dot"></span>
+      <span id="statusText">就绪。将生成到当前 PCB；若没有 PCB，可创建新工程。</span>
+    </div>
+
+    <div class="actions">
+      <button id="previewBtn" class="secondary" type="button">预览</button>
+      <button id="generateBtn" class="primary" type="button">生成到 PCB</button>
+    </div>
+    <p class="disclaimer">当前版本用于流程验证；DRC 通过不代表射频性能达标，投产前仍需电磁仿真或实测。</p>
+  </main>
+
+  <div id="projectDialog" class="dialog-backdrop" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="projectDialogTitle">
+      <h2 id="projectDialogTitle">创建新工程</h2>
+      <p>当前没有可用的 PCB。确认后将创建一个新工程和 PCB，并把滤波器版图生成其中。</p>
+      <p class="dialog-warning">切换工程可能丢失原工程中未保存的更改，请先保存重要内容。</p>
+      <div class="field">
+        <label for="projectName">新工程名称</label>
+        <input id="projectName" type="text" maxlength="80" autocomplete="off" />
+      </div>
+      <div class="dialog-actions">
+        <button id="cancelProjectBtn" class="secondary" type="button">取消</button>
+        <button id="confirmProjectBtn" class="primary" type="button">创建并生成</button>
+      </div>
+    </div>
+  </div>
+  <script src="./bundle.js"></script>
+</body>
+</html>

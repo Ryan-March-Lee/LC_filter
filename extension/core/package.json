@@ -1,0 +1,8 @@
+{
+  "name": "@lc-filter/core",
+  "version": "0.1.3",
+  "private": true,
+  "type": "module",
+  "description": "Browser-compatible JavaScript port of the LC filter synthesis core",
+  "exports": "./index.js"
+}
