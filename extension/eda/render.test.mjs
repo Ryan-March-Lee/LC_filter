@@ -103,6 +103,20 @@ test('renderLayout can omit the board outline', async () => {
   assert.ok(!calls.some(([name]) => name === 'outline'));
 });
 
+test('renderLayout accepts the canonical bottom silkscreen layer', async () => {
+  const calls = mockEda();
+  const bottomTextLayout = {
+    ...layout,
+    texts: [{ ...layout.texts[0], layer: 'bottom_silkscreen' }],
+  };
+  const result = await renderLayout(bottomTextLayout, { addOutline: false });
+  assert.equal(result.counts.texts, 1);
+  const text = calls.find(([name]) => name === 'text');
+  assert.equal(text[1], 4);
+  assert.ok(calls.some(([name]) => name === 'commit'));
+  assert.ok(!calls.some(([name]) => name === 'rollback'));
+});
+
 test('renderLayout rolls back the command group when creation fails', async () => {
   const calls = mockEda({ failFill: true });
   await assert.rejects(renderLayout(layout), /fill failed/);

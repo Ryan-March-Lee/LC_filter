@@ -2,8 +2,8 @@ const MM_TO_MIL = 1 / 0.0254;
 const LAYER_IDS = {
   top: 1,
   bottom: 2,
-  top_silk: 3,
-  bottom_silk: 4,
+  top_silkscreen: 3,
+  bottom_silkscreen: 4,
   outline: 11,
 };
 
