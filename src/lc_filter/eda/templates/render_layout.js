@@ -103,6 +103,20 @@ try {
     });
   }
 
+  const pads = [];
+  for (const item of plan.pads) {
+    const pad = requireObject(await eda.pcb_PrimitivePad.create(
+      item.layer, item.pad_number, item.x_mil, item.y_mil, item.rotation,
+      [item.shape, item.length_mil, item.width_mil],
+      item.net, null, 0, 0, 0, false, 0
+    ), `Pad ${item.pad_number}`);
+    pads.push({
+      id: pad.getState_PrimitiveId(), padNumber: pad.getState_PadNumber(),
+      net: pad.getState_Net(), layer: pad.getState_Layer(),
+      x: pad.getState_X(), y: pad.getState_Y()
+    });
+  }
+
   const texts = [];
   for (const item of plan.texts) {
     const text = requireObject(await eda.pcb_PrimitiveString.create(
@@ -117,10 +131,10 @@ try {
   if (!(await eda.pcb_Document.save())) throw new Error('PCB save failed');
   return {
     ok: true, saved: true, projectUuid: info.uuid, pcbUuid: pcb.uuid, tabId,
-    counts: {outline: 1, fills: fills.length, vias: vias.length, pads: 0, texts: texts.length},
+    counts: {outline: 1, fills: fills.length, vias: vias.length, pads: pads.length, texts: texts.length},
     outline: {id: outlinePrimitive.getState_PrimitiveId(), layer: plan.board.outline_layer,
       source: outlinePrimitive.getState_Polygon().getSource()},
-    fills, vias, texts
+    fills, vias, pads, texts
   };
 } catch (error) {
   return {ok: false, stageError: String(error), stack: error?.stack || 'no stack'};

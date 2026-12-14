@@ -37,7 +37,7 @@ def test_example_translates_layers_units_and_independent_vias(layout):
     assert plan["vias"][0]["hole_diameter_mil"] == pytest.approx(0.4 * MIL_PER_MM)
     assert plan["vias"][0]["diameter_mil"] == pytest.approx(0.8 * MIL_PER_MM)
     assert plan["texts"][1]["layer"] == 4
-    assert "ports" not in plan and "pads" not in plan
+    assert "ports" not in plan and plan["pads"] == []
 
 
 def test_translation_is_deterministic_and_does_not_mutate_input(layout):

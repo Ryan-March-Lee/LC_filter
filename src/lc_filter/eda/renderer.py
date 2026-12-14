@@ -104,7 +104,7 @@ def render_layout(
             raise CLIError(f"Renderer did not confirm save: {rendered}")
         expected_counts = {
             "outline": 1, "fills": len(plan["copper"]), "vias": len(plan["vias"]),
-            "pads": 0, "texts": len(plan["texts"]),
+            "pads": len(plan["pads"]), "texts": len(plan["texts"]),
         }
         if rendered.get("counts") != expected_counts:
             raise CLIError(f"Renderer count mismatch: expected {expected_counts}, got {rendered.get('counts')}")

@@ -33,9 +33,12 @@ class LayoutValidationError(ValueError):
     """A layout failed schema or geometric validation."""
 
 
-def _validator() -> Draft202012Validator:
+_SCHEMA_FILES = {1: "layout.schema.json", 2: "layout-v2.schema.json"}
+
+
+def _validator(version: int) -> Draft202012Validator:
     schema = json.loads(
-        files("lc_filter.eda").joinpath("layout.schema.json").read_text(encoding="utf-8")
+        files("lc_filter.eda").joinpath(_SCHEMA_FILES[version]).read_text(encoding="utf-8")
     )
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
@@ -126,6 +129,15 @@ def _validate_geometry(layout: dict[str, Any]) -> None:
             )
         if not _point_inside((via["x_mm"], via["y_mm"]), outline):
             raise LayoutValidationError(f"vias[{index}]: via centre is outside the board outline")
+    pad_numbers: set[str] = set()
+    for index, pad in enumerate(layout.get("pads", [])):
+        if not _point_inside((pad["x_mm"], pad["y_mm"]), outline):
+            raise LayoutValidationError(f"pads[{index}]: pad centre is outside the board outline")
+        if pad["pad_number"] in pad_numbers:
+            raise LayoutValidationError(
+                f"pads[{index}]: duplicate pad_number {pad['pad_number']!r}"
+            )
+        pad_numbers.add(pad["pad_number"])
 
 
 def _ensure_finite(value: Any, path: str = "<root>") -> None:
@@ -146,7 +158,12 @@ def validate_layout(layout: Any) -> dict[str, Any]:
     if not isinstance(layout, dict):
         raise LayoutValidationError("layout must be a JSON object")
     _ensure_finite(layout)
-    errors = sorted(_validator().iter_errors(layout), key=lambda e: list(e.absolute_path))
+    version = layout.get("schema_version")
+    if type(version) is not int or version not in _SCHEMA_FILES:
+        raise LayoutValidationError(
+            f"schema_version: unsupported value {version!r}; expected 1 or 2"
+        )
+    errors = sorted(_validator(version).iter_errors(layout), key=lambda e: list(e.absolute_path))
     if errors:
         messages = []
         for error in errors:
@@ -161,8 +178,8 @@ def validate_layout(layout: Any) -> dict[str, Any]:
         raise LayoutValidationError("layout: total polygon vertices exceed the 10000 vertex budget")
     _validate_geometry(result)
     nets = set(result["nets"])
-    for section in ("copper", "vias"):
-        for index, item in enumerate(result[section]):
+    for section in ("copper", "vias", "pads"):
+        for index, item in enumerate(result.get(section, [])):
             if item["net"] not in nets:
                 raise LayoutValidationError(f"{section}[{index}].net: unknown net {item['net']!r}")
     return result
@@ -218,6 +235,9 @@ def _validate_plan_geometry(plan: dict[str, Any]) -> None:
             raise LayoutValidationError(f"vias[{index}]: diameter rounds to zero in mil")
         if via["hole_diameter_mil"] >= via["diameter_mil"]:
             raise LayoutValidationError(f"vias[{index}]: invalid diameters after conversion to mil")
+    for index, pad in enumerate(plan["pads"]):
+        if pad["length_mil"] <= 0 or pad["width_mil"] <= 0:
+            raise LayoutValidationError(f"pads[{index}]: size rounds to zero in mil")
 
 
 def translate_layout(layout: dict[str, Any]) -> dict[str, Any]:
@@ -259,6 +279,20 @@ def translate_layout(layout: dict[str, Any]) -> dict[str, Any]:
                 "type": item["type"],
             }
             for item in valid["vias"]
+        ],
+        "pads": [
+            {
+                "layer": LAYER_IDS[item["layer"]],
+                "pad_number": item["pad_number"],
+                "x_mil": round(item["x_mm"] * MIL_PER_MM, 9),
+                "y_mil": round(item["y_mm"] * MIL_PER_MM, 9),
+                "length_mil": round(item["length_mm"] * MIL_PER_MM, 9),
+                "width_mil": round(item["width_mm"] * MIL_PER_MM, 9),
+                "net": item["net"],
+                "rotation": item.get("rotation", 0),
+                "shape": item.get("shape", "ELLIPSE"),
+            }
+            for item in valid.get("pads", [])
         ],
         "texts": [
             {

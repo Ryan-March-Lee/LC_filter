@@ -3,7 +3,7 @@
 # 自动微带滤波器版图工具实施顺序
 
 > 日期：2026-12-11
-> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)。
+> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。阶段四已实现阶跃阻抗低通与平行耦合带通两种拓扑的计算与 `layout.json` 生成，新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入 Jansen 铜厚与 Kirschning–Jansen 色散：低通实机 DRC **0 违规通过**，带通 3 项 `No Connection` 为内部浮空谐振器（拓扑特性）。全量 232 项测试通过。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)、[阶段四实现说明](dev/stage4-implementation.md)。
 > 相关调研：[CLI 版图链路调研](cli-layout-research.md)、[CLI 版图落地细节](cli-layout-pipeline.md)。
 > 阶段二文档：[layout.json 格式](layout-json.md)、[阶段二实现说明](dev/stage2-implementation.md)。
 > 阶段一记录：[实机验证](dev/stage1-verification.md)、[API 文档与实测差异](api-doc-discrepancies.md)。
@@ -209,15 +209,18 @@ DRC 通过不代表射频指标达标。电气性能仍需外部电磁仿真或�
 
 ### 验收标准
 
-- [ ] 计算模块可以脱离立创独立运行和测试。
-- [ ] 输出 JSON 能通过阶段二的校验。
-- [ ] 生成的工程能通过阶段三的验收。
-- [ ] 指标不合理时给出明确错误或调整建议。
-- [ ] 不把射频性能验证误当作 DRC 验证。
+- [x] 计算模块可以脱离立创独立运行和测试。
+- [x] 输出 JSON 能通过阶段二的校验。
+- [x] 生成的工程能通过阶段三的验收（低通 v2 实机 `ok:true` 且 DRC 0 违规通过；带通 3 项 `No Connection` 为内部浮空谐振器，见 [阶段四实现说明](dev/stage4-implementation.md)）。
+- [x] 指标不合理时给出明确错误或调整建议。
+- [x] 不把射频性能验证误当作 DRC 验证。
 
 ### 阶段产出
 
-- 第一种滤波器拓扑的完整计算与版图生成流程。
+- 两种拓扑（阶跃阻抗低通、平行耦合带通）的完整计算与版图生成流程，见
+  [阶段四实现说明](dev/stage4-implementation.md)。
+- v2 schema 与 SMD 端口焊盘，低通实机 DRC 通过。
+- 后续：不连续性优化、更多拓扑、EM 校核。
 
 ## 6. 阶段五：开发界面
 

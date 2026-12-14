@@ -7,6 +7,8 @@ try {
   // Native vias are quantized to 0.1 mil; 4.1.128 truncates some dimensions,
   // so allow one full step plus read-back noise.
   const nearVia = (a, b) => Math.abs(Number(a) - Number(b)) <= 0.101;
+  // SMD pads are quantized to 0.1 mil as well.
+  const nearPad = (a, b) => Math.abs(Number(a) - Number(b)) <= 0.101;
   // Match the locally verified positive-Y-up polygon-source convention.
   const sourcePoints = source => {
     if (source[0] === 'R') {
@@ -84,7 +86,7 @@ try {
   const pads = await eda.pcb_PrimitivePad.getAll();
   const texts = await eda.pcb_PrimitiveString.getAll();
   const expectedCounts = {outline: 1, fills: plan.copper.length, vias: plan.vias.length,
-    pads: 0, texts: plan.texts.length};
+    pads: plan.pads.length, texts: plan.texts.length};
   const actualCounts = {outline: polylines.length, fills: fills.length, vias: vias.length,
     pads: pads.length, texts: texts.length};
   if (JSON.stringify(actualCounts) !== JSON.stringify(expectedCounts)) {
@@ -119,6 +121,20 @@ try {
     if (index < 0) throw new Error(`Missing or mismatched via at ${item.x_mil}, ${item.y_mil}`);
     usedVias.add(index);
   }
+  const usedPads = new Set();
+  for (const item of plan.pads) {
+    const index = pads.findIndex((pad, i) => !usedPads.has(i) &&
+      pad.getState_PadNumber() === item.pad_number && pad.getState_Net() === item.net &&
+      pad.getState_Layer() === item.layer &&
+      nearPad(pad.getState_X(), item.x_mil) && nearPad(pad.getState_Y(), item.y_mil));
+    if (index < 0) throw new Error(`Missing or mismatched pad ${item.pad_number}`);
+    const shape = pads[index].getState_Pad();
+    if (shape?.[0] !== item.shape || !nearPad(Number(shape[1]), item.length_mil) ||
+        !nearPad(Number(shape[2]), item.width_mil)) {
+      throw new Error(`Pad ${item.pad_number} shape mismatch: ${JSON.stringify(shape)}`);
+    }
+    usedPads.add(index);
+  }
   const usedTexts = new Set();
   for (const item of plan.texts) {
     const index = texts.findIndex((text, i) => !usedTexts.has(i) &&
@@ -132,7 +148,7 @@ try {
   }
   if (!(await eda.pcb_Document.save())) throw new Error('Verification save failed');
   return {ok: true, reopened: true, verified: true, counts: actualCounts,
-    toleranceMil: {geometry: 0.051, via: 0.101}, projectUuid: info.uuid, pcbUuid: pcb.uuid};
+    toleranceMil: {geometry: 0.051, via: 0.101, pad: 0.101}, projectUuid: info.uuid, pcbUuid: pcb.uuid};
 } catch (error) {
   return {ok: false, stageError: String(error), stack: error?.stack || 'no stack'};
 }

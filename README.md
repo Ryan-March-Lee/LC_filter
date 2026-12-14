@@ -4,7 +4,12 @@
 
 当前进度：**阶段一、阶段二、阶段三已完成实机验证**。实测客户端版本为
 JLCEDA Pro 4.1.128。阶段三已接入保存验收、PCB DRC、PNG/Gerber 导出、内容检查和失败阶段报告；
-71 项自动化测试通过，普通与 headless 模式均已实机跑通。阶段四滤波器计算尚未实现。
+普通与 headless 模式均已实机跑通。阶段四已实现两种拓扑：阶跃阻抗低通和平行耦合带通，
+均可从指标综合到 `layout.json`；新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad
+铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型（含 Jansen
+铜厚与 Kirschning–Jansen 色散）。低通实机 DRC **0 违规通过**，带通 3 项
+`No Connection` 为内部浮空谐振器（拓扑特性）；全量 232 项自动化测试通过。
+两种拓扑的说明见 [docs/dev/stage4-implementation.md](docs/dev/stage4-implementation.md)。
 
 阶段二输入格式见 [docs/layout-json.md](docs/layout-json.md)，模块与命令见
 [docs/dev/stage2-implementation.md](docs/dev/stage2-implementation.md)，阶段三验收与 DRC 语义见

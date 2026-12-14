@@ -1,9 +1,11 @@
 ← 返回 [AGENT.md](../AGENT.md)
 
-# `layout.json` 格式（schema version 1）
+# `layout.json` 格式（schema version 1 / 2）
 
-> 状态：阶段二输入契约。所有尺寸和坐标均使用 **mm**；本文不定义滤波器综合算法，也不直接生成 `.epcb2`。
-> 机器可读定义：[`src/lc_filter/eda/layout.schema.json`](../src/lc_filter/eda/layout.schema.json)。
+> 状态：阶段二输入契约（v1）；阶段四新增 v2，支持 SMD 端口焊盘。
+> 所有尺寸和坐标均使用 **mm**；本文不定义滤波器综合算法，也不直接生成 `.epcb2`。
+> 机器可读定义：[`layout-1`](../src/lc_filter/eda/layout.schema.json)、
+> [`layout-2`](../src/lc_filter/eda/layout-v2.schema.json)。
 
 ## 1. 基本约定
 
@@ -188,9 +190,57 @@ value_mil = value_mm × 1000 / 25.4
 
 出现以下字段或语义时，校验器必须明确报错，不得静默忽略：
 
-- `ports`、端口焊盘、无端口焊盘或任何 `PCB_PrimitivePad` 输入；
+- `ports`、端口焊盘、无端口焊盘或任何 `PCB_PrimitivePad` 输入（v1）；v2 见第 10 节；
 - 器件、封装、元件位号及器件参数；
 - `layers`、数字层号等绕过层名枚举的字段；
 - 盲孔、埋孔、微孔及非 `through` 类型；
 - 铜皮孔洞、圆弧、额外多边形属性；
 - 根对象或嵌套对象的任何未定义字段。
+
+## 10. schema version 2：SMD 端口焊盘
+
+v2 在 v1 字段基础上新增必填 `pads` 数组（可以为空），其余字段、多边形规则、
+网络白名单和单位不变。v1 文件仍然有效，且 v1 不含 `pads`。
+
+### 10.1 `pads[]`
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `layer` | string | 是 | 只能为 `"top"` 或 `"bottom"` |
+| `pad_number` | string | 是 | 1～64 字符，至少含一个非空白字符，同一文件内唯一 |
+| `x_mm` / `y_mm` | number | 是 | 焊盘中心，必须在板框内部或边界上 |
+| `length_mm` | number | 是 | 椭圆长轴，大于 0 |
+| `width_mm` | number | 是 | 椭圆短轴，大于 0 |
+| `net` | string | 是 | 必须在根对象 `nets` 中声明 |
+| `rotation` | number | 否 | -360～360°，省略时按 0 |
+| `shape` | string | 否 | 目前只允许 `"ELLIPSE"`，省略时按 `"ELLIPSE"` |
+
+```json
+{
+  "layer": "top",
+  "pad_number": "P1",
+  "x_mm": 2.0,
+  "y_mm": 5.0,
+  "length_mm": 1.9,
+  "width_mm": 1.9,
+  "net": "RF",
+  "shape": "ELLIPSE"
+}
+```
+
+### 10.2 转译
+
+- 层名沿用 `top=1`、`bottom=2`。
+- 调用 `PCB_PrimitivePad.create(layer, pad_number, x_mil, y_mil, rotation,
+  ['ELLIPSE', length_mil, width_mil], net, null, 0, 0, 0, false, 0)`。
+- 无孔 SMD 焊盘：`hole=null`、`padType=0`。
+- `RECTANGLE` 在本机 4.1.128 创建异常，v2 只开放 `ELLIPSE`。
+- 焊盘坐标和尺寸量化到 0.1 mil，读回容差 0.101 mil。
+
+### 10.3 限制
+
+- 不支持焊盘孔、通孔焊盘、矩形焊盘、特殊焊盘外形、器件或封装。
+- 焊盘只是连接点，不参与射频计算；端口匹配仍由馈线宽度和外部连接器决定。
+- 平行耦合带通的内部谐振器在直流上互不相连，DRC 仍会报 `No Connection`；
+  这是拓扑本身决定的，不应靠加焊盘来“修复”。
+
