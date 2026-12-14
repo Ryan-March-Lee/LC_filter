@@ -24,6 +24,8 @@
 | [`docs/dev/stage2-implementation.md`](docs/dev/stage2-implementation.md) | 阶段二实现说明：校验/转译模块、Python CLI、dry-run、56 项测试、打包与实机验收结果 | 使用或维护阶段二转译层、复盘实机差异或开始阶段三之前 |
 | [`docs/dev/stage3-implementation.md`](docs/dev/stage3-implementation.md) | 阶段三实现说明：重开验收、DRC 语义、PNG/Gerber 内容检查、失败阶段、headless 实机结果与 71 项测试 | 使用或维护完整 render 链路、排查 DRC/导出失败或开始阶段四之前 |
 | [`docs/dev/stage4-implementation.md`](docs/dev/stage4-implementation.md) | 阶段四实现说明：微带单线模型、Chebyshev 原型、阶跃阻抗低通、Hammerstad–Jensen 耦合线全模型（Jansen 铜厚 + K–J 色散）、Cohn 平行耦合带通、v2 端口焊盘、232 项测试与已知限制 | 使用或维护滤波器计算模块、增加新拓扑或修改 layout schema 之前 |
+| [`docs/dev/stage4-ads-precision-assessment.md`](docs/dev/stage4-ads-precision-assessment.md) | 阶段四 ADS Momentum 精度评估：几何保真度、理想/分布/全波三层对比、网格收敛与低通/带通指标偏差 | 判断综合结果射频精度、规划全波调谐或复盘版图误差来源时 |
+| [`docs/dev/stage4-ml-correction-phase1-guide.md`](docs/dev/stage4-ml-correction-phase1-guide.md) | 机器学习残差修正第一阶段执行指南：固定工艺与样本预算、局部结构修正、完整设计采样、基线模型、分组验证与验收门限 | 开始一阶段数据采集、训练残差模型或决定是否扩展工艺范围时 |
 | [`docs/dev/stage1-verification.md`](docs/dev/stage1-verification.md) | 阶段一实机验证记录：客户端版本、API 签名、产物、复现方法及文档差异 | 复现阶段一、排查 CLI/API 行为或开始阶段二之前 |
 | [`docs/api-doc-discrepancies.md`](docs/api-doc-discrepancies.md) | 4.1.128 文档与运行时差异：现象、复现、可行替代方案、原因确认状态及后续影响 | 调用立创 API 前、排查版本差异、升级客户端或开始阶段二任意多边形绘图时 |
 
