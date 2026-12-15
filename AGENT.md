@@ -23,7 +23,7 @@
 | [`docs/layout-json.md`](docs/layout-json.md) | `layout.json` version 1 字段、严格校验规则、EDA 层映射、单位与支持范围 | 编写或校验版图 JSON、排查输入格式之前 |
 | [`docs/dev/stage2-implementation.md`](docs/dev/stage2-implementation.md) | 阶段二实现说明：校验/转译模块、Python CLI、dry-run、56 项测试、打包与实机验收结果 | 使用或维护阶段二转译层、复盘实机差异或开始阶段三之前 |
 | [`docs/dev/stage3-implementation.md`](docs/dev/stage3-implementation.md) | 阶段三实现说明：重开验收、DRC 语义、PNG/Gerber 内容检查、失败阶段、headless 实机结果与 71 项测试 | 使用或维护完整 render 链路、排查 DRC/导出失败或开始阶段四之前 |
-| [`docs/dev/stage4-implementation.md`](docs/dev/stage4-implementation.md) | 阶段四实现说明：微带单线模型、Chebyshev 原型、阶跃阻抗低通、Hammerstad–Jensen 耦合线全模型（Jansen 铜厚 + K–J 色散）、Cohn 平行耦合带通、v2 端口焊盘、232 项测试与已知限制 | 使用或维护滤波器计算模块、增加新拓扑或修改 layout schema 之前 |
+| [`docs/dev/stage4-implementation.md`](docs/dev/stage4-implementation.md) | 阶段四实现说明（历史记录）：微带单线模型、Chebyshev 原型、阶跃阻抗低通、Hammerstad–Jensen 耦合线全模型（Jansen 铜厚 + K–J 色散）、Cohn 平行耦合带通、v2 端口焊盘、232 项测试与已知限制；带通已于阶段五移除，当前只支持低通，见第 0 节 | 使用或维护滤波器计算模块、增加新拓扑或修改 layout schema 之前 |
 | [`docs/dev/stage5-remove-bandpass-refactor-plan.md`](docs/dev/stage5-remove-bandpass-refactor-plan.md) | 阶段五重构计划：分阶段移除平行耦合带通，仅保留阶梯阻抗低通；含小步骤执行策略、技术决定、验收与回退 | 执行带通移除、审查重构范围或同步文档之前 |
 | [`docs/dev/stage4-ads-precision-assessment.md`](docs/dev/stage4-ads-precision-assessment.md) | 阶段四 ADS Momentum 精度评估：几何保真度、理想/分布/全波三层对比、网格收敛与低通/带通指标偏差 | 判断综合结果射频精度、规划全波调谐或复盘版图误差来源时 |
 | [`docs/dev/stage4-ads-500mhz-assessment.md`](docs/dev/stage4-ads-500mhz-assessment.md) | 500 MHz / 50 MHz 带通对比：复用既有 ADS Momentum 流程验证绝对频率影响、网格收敛与理论/全波差异 | 判断偏差是否由频率过高造成、复现低频对比实验时 |

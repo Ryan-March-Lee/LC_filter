@@ -99,8 +99,12 @@ text = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
 print(len(rows), sha256(text.encode("utf-8")).hexdigest())
 ```
 
-- 旧 ADS 实验通过检出 `04cb7b6` 复现（例如临时 worktree 或旧环境），不尝试让旧脚本
-  兼容移除后的新 API，也不在新代码中保留兼容层。
+- 旧 ADS 实验通过检出 `04cb7b6` 复现，不尝试让旧脚本兼容移除后的新 API，也不在新代码
+  中保留兼容层。
+- 复核补充（2026-12-15）：外部实验脚本（`LC_filter_precision_20261214/reference.py`）
+  把源码路径写死为 `D:\Python_project\LC_filter\src`；仅在临时 worktree 检出
+  `04cb7b6` 不会改变其导入路径。复现时需把该路径下的工作区检出到 `04cb7b6`，或复制
+  实验脚本并把导入路径改指旧检出；外部实验文件本身不改动。
 - 阶段 0 未修改上述三个外部目录中的任何文件。
 
 ## 0.3 公开 API 契约（冻结）

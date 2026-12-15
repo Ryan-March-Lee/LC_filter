@@ -23,6 +23,11 @@
   `core/bandpass.js` 已删除；对应 Python/Node 测试与带通 fixture 同步删除。
 - `layout.json` v1/v2 schema 未收紧：旧平行耦合带通版图仍可作为通用几何被
   `lc_filter.eda` 校验、转译和渲染。
+- 复现旧带通实验需要真正运行旧代码：外部实验脚本
+  （`LC_filter_precision_20261214/reference.py`）把源码路径写死为
+  `D:\Python_project\LC_filter\src`，仅在临时 worktree 检出 `04cb7b6` 不会改变导入
+  路径；应让该路径指向旧提交（检出 `04cb7b6`），或复制实验脚本并把导入路径改指
+  旧检出。
 - 当前回归：Python `187 passed`；扩展 Node 测试 16 项通过。
 
 本文第 1–11 节保留阶段四的实现与实机记录；带通相关章节已明确标注为历史内容。
@@ -329,6 +334,8 @@ uv run python -m lc_filter.eda render build/stage4/lpf-layout.json \
 - `tests/test_pads.py`：10 项，v2 焊盘校验/转译、v1 兼容、重复编号、板外焊盘、未知网络、额外字段、非椭圆外形。
 - 阶段四当时的 `tests/test_coupled.py`（22 项）、`tests/test_bandpass.py`（15 项）和
   `tests/test_bandpass_layout.py`（8 项）已在阶段五删除。
+- 其余 71 项属于共享 EDA 测试：`test_translator.py` 39 项、`test_renderer.py` 11 项、
+  `test_acceptance.py` 9 项、`test_cli.py` 7 项、`test_cli_commands.py` 5 项。
 - 当前全量回归：`uv run pytest -q` → **187 passed**（阶段四当时 232 passed）；
   扩展 Node 测试 16 项通过。
 

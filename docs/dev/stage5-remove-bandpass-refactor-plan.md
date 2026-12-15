@@ -461,6 +461,9 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - 在 `stage4-ads-precision-assessment.md`、`stage4-ml-correction-phase1-guide.md`
   增加历史范围说明。
 - 两份 500 MHz 评估报告保持正文不变，不追加、不改写。
+- 复核补充：在 `stage4-implementation.md` 第 0 节与阶段 0 基线 0.2 说明外部实验脚本
+  把源码路径写死为 `D:\Python_project\LC_filter\src`，复现需让该路径指向 `04cb7b6`，
+  或复制脚本并改指旧检出。
 
 **技术决定**
 
@@ -477,15 +480,18 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 - 在 `AGENT.md` 文档目录表末尾追加阶段五基线记录索引（及后续文档索引），不改写
   已有阶段四或其他索引条目。
-- 阶段四实现说明的历史范围说明在步骤 18（原 5.2）的 `stage4-implementation.md` 中完成，
-  不通过修改 `AGENT.md` 的阶段四行实现。
+- 阶段四实现说明的历史范围说明在步骤 18（原 5.2）的 `stage4-implementation.md` 中完成。
+- 复核补充：阶段四索引行只补“历史记录、带通已移除、当前只支持低通”的标注，链接、
+  摘要主体与阅读时机不变；除该行外仍不改写其他已有条目，避免索引让读者误认带通
+  仍是当前能力。
 - 保留已有两份 500 MHz 评估文档索引，不在 `AGENT.md` 重写其摘要。
 - 将新增索引行与已有改动一起审查，避免覆盖。
 
 **技术决定**
 
 - 只做精确的局部追加，不重写整个 `AGENT.md`；`AGENT.md` 的受保护边界优先于旧版
-  计划的“更新阶段四描述”。
+  计划的“更新阶段四描述”。复核补充中的阶段四行标注是唯一例外：只改摘要措辞，
+  不改链接与阅读时机。
 
 **验收标准**
 
