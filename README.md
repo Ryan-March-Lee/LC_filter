@@ -6,7 +6,7 @@
 JLCEDA Pro 4.1.128。阶段三已接入保存验收、PCB DRC、PNG/Gerber 导出、内容检查和失败阶段报告；
 普通与 headless 模式均已实机跑通。阶段四已实现阶梯阻抗低通综合，可从指标综合到
 `layout.json`；新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与
-Kirschning–Jansen 色散。低通实机 DRC **0 违规通过**；全量 187 项 Python 测试与
+Kirschning–Jansen 色散。低通实机 DRC **0 违规通过**；全量 192 项 Python 测试与
 16 项扩展 Node 测试通过。低通实现细节见
 [docs/dev/stage4-implementation.md](docs/dev/stage4-implementation.md)。
 

@@ -4,6 +4,7 @@
 
 > 日期：2026-12-15
 > 状态：**计划已按执行顺序重编号为步骤 1–24（各步骤标题保留原编号）；步骤 1–24 已全部完成；阶段 0 基线见 [阶段 0 基线记录](stage5-phase0-baseline.md)，发布说明见 [0.2.0 发布说明](stage5-release-notes.md)**
+> 复核修正（2026-12-15，审查后）：`topology: 'lowpass'` 仅保留为旧低通调用的兼容记号，不是拓扑选择器；D5 的“旧版图仍可渲染”限定为 `lc_filter.eda` v1/v2 链路（扩展 renderLayout 仍只接受 v2）；补充旧 v2 带通版图与扩展资产回归后 Python 为 192 项；外部实验清单哈希改用剔除 `__pycache__` 的稳定口径，见阶段 0 基线。
 > 目标：第一版仅保留阶梯阻抗低通，移除平行耦合微带带通及耦合线相关业务逻辑。
 > 原则：小步骤提交、先解引用再删除、保留共享微带与通用 EDA 能力、历史实验可追溯。
 
@@ -623,6 +624,8 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 15. `chore: release 0.2.0 lowpass-only first version`（步骤 24）
 
 ## 7. 总体验收清单
+
+> 复核追加（2026-12-15）：新增 5 项回归（旧 v2 带通版图 2 项、扩展资产契约 3 项），当前 Python 为 `192 passed`；Node 仍为 16 项。
 
 - [x] Python 测试 `187 passed`
 - [x] Node 测试 16 项全部通过（既有 mil 失败已由 `6678cfb` 独立修复）

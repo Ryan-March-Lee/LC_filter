@@ -3,7 +3,7 @@
 # 自动微带滤波器版图工具实施顺序
 
 > 日期：2026-12-11
-> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。阶段四实现阶跃阻抗低通与平行耦合带通两种拓扑的计算与 `layout.json` 生成，新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入 Jansen 铜厚与 Kirschning–Jansen 色散；低通实机 DRC **0 违规通过**，带通 3 项 `No Connection` 为内部浮空谐振器（拓扑特性）。**阶段五重构已移除平行耦合带通**：当前只支持阶梯阻抗低通，`python -m lc_filter.synth` 只提供 `lowpass`，全量 187 项 Python 测试与 16 项扩展 Node 测试通过；带通模块、CLI、UI 与测试已删除，旧实验通过提交 `04cb7b6` 复现。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)、[阶段四实现说明](dev/stage4-implementation.md)。
+> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。阶段四实现阶跃阻抗低通与平行耦合带通两种拓扑的计算与 `layout.json` 生成，新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入 Jansen 铜厚与 Kirschning–Jansen 色散；低通实机 DRC **0 违规通过**，带通 3 项 `No Connection` 为内部浮空谐振器（拓扑特性）。**阶段五重构已移除平行耦合带通**：当前只支持阶梯阻抗低通，`python -m lc_filter.synth` 只提供 `lowpass`，全量 192 项 Python 测试与 16 项扩展 Node 测试通过；带通模块、CLI、UI 与测试已删除，旧实验通过提交 `04cb7b6` 复现。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)、[阶段四实现说明](dev/stage4-implementation.md)。
 > 当前范围：综合与扩展界面只暴露阶梯阻抗低通；本文的阶段四带通内容保留为历史范围，阶段五界面章节按当前低通范围说明，见 [阶段四实现说明](dev/stage4-implementation.md) 第 0 节。
 > 相关调研：[CLI 版图链路调研](cli-layout-research.md)、[CLI 版图落地细节](cli-layout-pipeline.md)。
 > 阶段二文档：[layout.json 格式](layout-json.md)、[阶段二实现说明](dev/stage2-implementation.md)。

@@ -11,7 +11,7 @@
 > Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入
 > Jansen 铜厚与 Kirschning–Jansen 色散。低通实机 DRC **0 违规通过**；
 > 带通 DRC 3 项 `No Connection`，全部是内部浮空谐振器，属拓扑本身特性。
-> 阶段四当时全量 232 项测试通过；阶段五移除带通后为 187 项（扩展 Node 16 项）。
+> 阶段四当时全量 232 项测试通过；阶段五移除带通后为 192 项（扩展 Node 16 项）。
 > 相关文档：[实施顺序](../implementation-plan.md)、[layout.json 格式](../layout-json.md)、
 > [阶段三实现说明](stage3-implementation.md)。
 
@@ -22,13 +22,15 @@
 - `src/lc_filter/synth/coupled.py`、`bandpass.py` 及扩展侧的 `core/coupled.js`、
   `core/bandpass.js` 已删除；对应 Python/Node 测试与带通 fixture 同步删除。
 - `layout.json` v1/v2 schema 未收紧：旧平行耦合带通版图仍可作为通用几何被
-  `lc_filter.eda` 校验、转译和渲染。
+  `lc_filter.eda` 校验、转译和渲染。扩展 `renderLayout` 仍只接受 v2（阶段四起
+  即如此）；旧 v2 带通版图已固化为 `tests/fixtures/legacy-bandpass-v2.json` 的
+  通用 EDA 回归。
 - 复现旧带通实验需要真正运行旧代码：外部实验脚本
   （`LC_filter_precision_20261214/reference.py`）把源码路径写死为
   `D:\Python_project\LC_filter\src`，仅在临时 worktree 检出 `04cb7b6` 不会改变导入
   路径；应让该路径指向旧提交（检出 `04cb7b6`），或复制实验脚本并把导入路径改指
   旧检出。
-- 当前回归：Python `187 passed`；扩展 Node 测试 16 项通过。
+- 当前回归：Python `192 passed`；扩展 Node 测试 16 项通过。
 
 本文第 1–11 节保留阶段四的实现与实机记录；带通相关章节已明确标注为历史内容。
 
@@ -336,7 +338,7 @@ uv run python -m lc_filter.eda render build/stage4/lpf-layout.json \
   `tests/test_bandpass_layout.py`（8 项）已在阶段五删除。
 - 其余 71 项属于共享 EDA 测试：`test_translator.py` 39 项、`test_renderer.py` 11 项、
   `test_acceptance.py` 9 项、`test_cli.py` 7 项、`test_cli_commands.py` 5 项。
-- 当前全量回归：`uv run pytest -q` → **187 passed**（阶段四当时 232 passed）；
+- 当前全量回归：`uv run pytest -q` → **192 passed**（阶段四当时 232 passed）；
   扩展 Node 测试 16 项通过。
 
 ## 9. 已知限制

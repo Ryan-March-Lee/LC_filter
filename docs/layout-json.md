@@ -4,7 +4,8 @@
 
 > 状态：阶段二输入契约（v1）；阶段四新增 v2，支持 SMD 端口焊盘。
 > **当前范围**：`lc_filter.synth` 只生成阶梯阻抗低通 layout；v1/v2 schema 仍是通用几何契约，
-> 未随阶段五移除带通而收紧。旧平行耦合带通 layout 仍可通过同一校验与转译被 EDA 渲染。
+> 未随阶段五移除带通而收紧。旧平行耦合带通 layout 仍可通过同一校验与转译被 `lc_filter.eda`
+> 渲染；扩展 `renderLayout` 仍要求 v2。
 > 所有尺寸和坐标均使用 **mm**；本文不定义滤波器综合算法，也不直接生成 `.epcb2`。
 > 机器可读定义：[`layout-1`](../src/lc_filter/eda/layout.schema.json)、
 > [`layout-2`](../src/lc_filter/eda/layout-v2.schema.json)。
@@ -245,5 +246,5 @@ v2 在 v1 字段基础上新增必填 `pads` 数组（可以为空），其余�
 - 焊盘只是连接点，不参与射频计算；端口匹配仍由馈线宽度和外部连接器决定。
 - 旧平行耦合带通 layout 的内部谐振器在直流上互不相连，DRC 仍会报 `No Connection`；
   这是拓扑本身决定的，不应靠加焊盘来“修复”。该拓扑的综合入口已在阶段五移除，
-  但历史版图仍按通用几何被校验和渲染。
+  但历史版图仍按通用几何被 `lc_filter.eda` 校验和渲染；扩展 `renderLayout` 仍要求 v2。
 

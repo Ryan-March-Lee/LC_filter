@@ -34,7 +34,7 @@
   符号。
 - `synthesizeFilter` 冻结为低通专用入口：省略 `topology` 或传 `undefined`、
   `'lowpass'` 时执行低通；`null`、`'bandpass'` 及其他任何非 `'lowpass'` 值
-  抛出清晰的 `TypeError`。
+  抛出清晰的 `TypeError`。`'lowpass'` 只是旧低通调用的兼容记号，不是拓扑选择器。
 - iframe UI 不再显示 topology 选择器和带通参数，只保留低通参数。
 - 扩展 UUID、命令 ID、菜单入口和自检入口保持不变。
 
@@ -59,16 +59,23 @@
   - `D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215`
 - 外部实验脚本把源码路径写死为 `D:\Python_project\LC_filter\src`；复现时需把
   该路径检出到 `04cb7b6`，或复制脚本并改指旧检出。
-- 旧带通 `layout.json` 仍可被通用 EDA 校验、转译和渲染；本版本不做版图拓扑
-  识别，不拒绝旧版图，也不恢复带通综合能力。
+- 旧带通 `layout.json` 仍可被 `lc_filter.eda`（v1/v2 通用链路）校验、转译和渲染；
+  本版本不做版图拓扑识别，不拒绝旧版图，也不恢复带通综合能力。该边界由
+  `tests/fixtures/legacy-bandpass-v2.json` 的 validate/translate/dry-run 回归固定。
+- 扩展 `renderLayout` 仍只接受 v2 版图（阶段四起即如此）；旧 v1 版图走 Python EDA 链路。
 
 ## 5. 验证结果
 
-- Python：`uv run pytest -q` → `187 passed`。
+- Python：`uv run pytest -q` → `192 passed`（新增旧版图兼容与扩展资产契约回归）。
 - Node：`node --test tests/core.test.mjs eda/render.test.mjs` → `16 passed`。
+- 旧版图兼容：`tests/fixtures/legacy-bandpass-v2.json` 的 validate/translate 与
+  `--dry-run` 通过，固定 D5 的通用 EDA 边界。
+- 扩展资产：版本一致性、iframe DOM 引用与已删除带通控件的静态契约测试通过。
+- 外部实验基线：剔除 `__pycache__` 后重算三个目录清单，见阶段 0 基线记录。
 - 构建：`uv build` 成功；`npm run build`（`build:iframe` + `.eext` 打包）成功。
 - 包内容审计：新建 wheel 与 `0.2.0` eext 不含 `bandpass.py`、`coupled.py`、
-  `core/bandpass.js`、`core/coupled.js` 或带通 fixture；旧版本生成物保留在
+  `core/bandpass.js`、`core/coupled.js` 或带通综合 fixture；`tests/fixtures/legacy-bandpass-v2.json`
+  仅作通用 EDA 历史版图回归，不进入包。旧版本生成物保留在
   `build/`、`dist/` 中作历史产物，不进入源码提交。
 - 低通端到端：低通 synth CLI 生成 `layout.json` 与报告，EDA `--dry-run` 通过；
   EasyEDA Pro `4.1.128.eafc08c8` 实机 render 通过，重开读回校验通过，
@@ -80,4 +87,6 @@
 
 - 当前只支持阶梯阻抗低通；带通/耦合线综合不再提供。
 - 旧带通版面只能被通用 EDA 渲染，不会被本工具重新综合或调谐。
+- 扩展 `renderLayout` 只接受 v2 版图（阶段四起即如此）；旧 v1 版图仅由
+  `lc_filter.eda` 链路处理。
 - 低通 DRC 通过不代表射频性能达标，投产前仍需实测或全波验证。

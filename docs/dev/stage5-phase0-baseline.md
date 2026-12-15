@@ -65,39 +65,39 @@ Node 明细：
   移除后的提交不再包含这些模块，但 `04cb7b6` 之后、移除之前还有其他提交也包含它们。
 - 外部实验目录（非 Git 仓库），阶段 0 确认保持不变：
 
-| 目录 | 用途 | 文件数 | 复核时文件清单 SHA-256 |
+| 目录 | 用途 | 文件数（非缓存） | 复核时文件清单 SHA-256 |
 | --- | --- | --- | --- |
-| `D:\ADS_AutoWorkflow_IO\local\LC_filter_precision_20261214` | 旧带通/低通精度评估，旧带通复现输入 | 192 | `7ca2a6c23d17aaadafe9b6061e848538b6db892f3fdb8e43c9b35d0712e644e6` |
-| `D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215` | 500 MHz 带通对比，旧带通复现输入 | 99 | `10c751219efec5c6c90ee0431ce73f62455082cfa7890a0f8f2588a88f062066` |
+| `D:\ADS_AutoWorkflow_IO\local\LC_filter_precision_20261214` | 旧带通/低通精度评估，旧带通复现输入 | 190 | `1b0fdd7dfa7aa8f92db4b93ff48c31f40400b1f6666534ea0298b8192b9a8473` |
+| `D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215` | 500 MHz 带通对比，旧带通复现输入 | 96 | `b8bee1973a0f7f650b31039ac44ac9e13507c308735c08163cc71131a1f36e6a` |
 | `D:\ADS_AutoWorkflow_IO\local\LC_filter_stepped_500MHz_20261215` | 阶段四低通 500 MHz 对比，只读参考 | 95 | `80abb5b1f363234710ca7dc17a894f2cb6f18d5e8089f8550839220f90b8ca01` |
 
 文件清单哈希的复核算法：
 
-1. 以目录为根遍历全部普通文件，相对路径统一使用 `/` 分隔。
-2. 对每个文件计算内容 SHA-256（小写十六进制），写一行紧凑 JSON：
+1. 以目录为根遍历普通文件，相对路径统一使用 `/` 分隔。
+2. 排除 `__pycache__/` 目录与 `*.pyc`/`*.pyo` 字节码缓存；它们由导入外部脚本重新生成，
+   不属于实验数据。
+3. 对每个文件计算内容 SHA-256（小写十六进制），写一行紧凑 JSON：
    `{"path":"相对路径","sha256":"内容哈希"}`。
-3. 按 `path` 的 UTF-8 字节序升序排序，每行以 LF 结尾，整体按 UTF-8 无 BOM 编码。
-4. 对整段字节再取 SHA-256，得到上表最后一列。
+4. 按 `path` 的 UTF-8 字节序升序排序，每行以 LF 结尾，整体按 UTF-8 无 BOM 编码。
+5. 对整段字节再取 SHA-256，得到上表最后一列。
 
-原记录只写了“路径 + 内容哈希 + LF”，未固定排序、编码、路径分隔符和记录分隔，
-无法按原规则重算；上表是复核时按上述明确算法重新计算的值，原哈希不再作为比对依据。
-复核命令如下（将目录路径替换为待检查目录）：
+复核命令（`scripts/hash_experiment_dir.py` 实现上述口径；加 `--include-cache` 可复核原始目录）：
 
-```python
-from hashlib import sha256
-import json
-from pathlib import Path
-import sys
-
-root = Path(sys.argv[1])
-rows = [
-    {"path": path.relative_to(root).as_posix(), "sha256": sha256(path.read_bytes()).hexdigest()}
-    for path in root.rglob("*") if path.is_file()
-]
-rows.sort(key=lambda row: row["path"].encode("utf-8"))
-text = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in rows)
-print(len(rows), sha256(text.encode("utf-8")).hexdigest())
+```bash
+uv run python scripts/hash_experiment_dir.py "D:\ADS_AutoWorkflow_IO\local\LC_filter_precision_20261214"
+uv run python scripts/hash_experiment_dir.py "D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215"
+uv run python scripts/hash_experiment_dir.py "D:\ADS_AutoWorkflow_IO\local\LC_filter_stepped_500MHz_20261215"
 ```
+
+- 复核修正（2026-12-15，阶段五审查）：原表按“全部普通文件”统计，会把 `__pycache__`
+  中的 `.pyc` 计入。记录提交 `9706ef0`（12:44 +08:00）时，precision 目录为 192 个文件
+  （190 个非缓存文件 + 2 个 `.pyc`）；之后 13:44 导入 `reference` 生成了
+  `reference.cpython-39.pyc`，目录变为 193 个文件，旧哈希 `7ca2…` 因此不能按当前目录
+  复算。500 MHz 目录在记录时已含 3 个 `.pyc`（共 99 个文件），其含缓存哈希仍等于旧记录
+  `10c751…`，说明该目录（含缓存）自记录后未变；stepped 目录无缓存，新旧口径相同。
+  非缓存文件的最新修改时间为 2026-12-15 03:58–03:59 UTC（500 MHz 实验产物）和
+  2026-12-14（precision 实验产物），均早于记录；之后的唯一变化是上述 `.pyc`。
+  因此上表改用剔除缓存的稳定口径重算，阶段 0 和本次复核都未修改外部文件内容。
 
 - 旧 ADS 实验通过检出 `04cb7b6` 复现，不尝试让旧脚本兼容移除后的新 API，也不在新代码
   中保留兼容层。
