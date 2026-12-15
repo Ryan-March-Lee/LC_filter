@@ -32,6 +32,7 @@
 | [`docs/dev/stage1-verification.md`](docs/dev/stage1-verification.md) | 阶段一实机验证记录：客户端版本、API 签名、产物、复现方法及文档差异 | 复现阶段一、排查 CLI/API 行为或开始阶段二之前 |
 | [`docs/api-doc-discrepancies.md`](docs/api-doc-discrepancies.md) | 4.1.128 文档与运行时差异：现象、复现、可行替代方案、原因确认状态及后续影响 | 调用立创 API 前、排查版本差异、升级客户端或开始阶段二任意多边形绘图时 |
 | [`docs/dev/stage5-phase0-baseline.md`](docs/dev/stage5-phase0-baseline.md) | 阶段五阶段 0 执行记录：冻结范围与工作区边界、旧带通实验复现基点 `04cb7b6`、公开 API 删除/保留清单及 Python/Node 基线测试结果 | 审计带通移除范围、确认保留共享能力或复现旧带通实验之前 |
+| [`docs/dev/stage5-release-notes.md`](docs/dev/stage5-release-notes.md) | 阶段五 `0.2.0` 发布说明：破坏性删除的 CLI/API 与扩展能力、保留的低通与共享模型、旧带通实验复现提交及旧版图渲染边界、构建与端到端验证结果 | 升级到 `0.2.0`、确认破坏性变更或复现旧带通实验之前 |
 
 <!-- 新增文档时在上表追加一行；细节写进子文档，本文件保持简短。 -->
 

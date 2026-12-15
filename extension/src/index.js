@@ -1,7 +1,7 @@
 // EasyEDA Pro extension entry. The SDK bundles entries as an IIFE exposed under
 // this global name; keeping the same shape lets this project build without npm.
 var edaEsbuildExportName = (() => {
-  const EXTENSION_VERSION = '0.1.6';
+  const EXTENSION_VERSION = '0.2.0';
 
   function activate() {
     // No background work is required until the user opens the designer.
