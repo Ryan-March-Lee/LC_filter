@@ -1,6 +1,5 @@
 {
   "params": {
-    "topology": "lowpass",
     "cutoff_hz": 2000000000.0,
     "er": 4.4,
     "height_mm": 0.8,

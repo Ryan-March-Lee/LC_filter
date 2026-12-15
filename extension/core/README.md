@@ -28,7 +28,8 @@ const { layout, report, summary } = synthesizeFilter({
 
 There is no topology selector. Omitting `topology`, or passing `undefined` or
 `'lowpass'`, synthesizes a lowpass; every other value (including `null` and
-`'bandpass'`) throws `TypeError`.
+`'bandpass'`) throws `TypeError`. `'lowpass'` is only a compatibility token for
+callers written before 0.2.0; it does not select a topology.
 
 Defaults match the Python CLI. `layout` follows the `layout.json` v2 shape;
 origin offsets translate its board outline, copper polygons, pads, and text

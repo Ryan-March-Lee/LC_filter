@@ -81,7 +81,7 @@ def main() -> None:
     })
 
     lp_params = {
-        "topology": "lowpass", "cutoff_hz": 2e9, "er": 4.4, "height_mm": 0.8,
+        "cutoff_hz": 2e9, "er": 4.4, "height_mm": 0.8,
         "order": 3, "ripple_db": 0.1, "z0_ohm": 50.0, "z_high_ohm": 100.0,
         "z_low_ohm": 25.0, "feed_length_mm": 5.0, "board_margin_mm": 2.0,
         "thickness_mm": 0.035, "origin_x_mm": 0.0, "origin_y_mm": 0.0,
