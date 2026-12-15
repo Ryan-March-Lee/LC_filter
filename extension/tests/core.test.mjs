@@ -152,6 +152,15 @@ test('invalid inputs produce useful errors', () => {
   rejectsTopology(null);
   rejectsTopology('bandpass');
   rejectsTopology('unknown');
+  rejectsTopology(Object.create(null));
+  // A caller value whose conversion throws must not replace the contract error.
+  const hostile = { [Symbol.toPrimitive]() { throw new Error('custom error'); } };
+  assert.throws(
+    () => synthesizeFilter({ ...base, topology: hostile }),
+    error => error instanceof TypeError
+      && /topology/.test(error.message)
+      && !/custom error/.test(error.message),
+  );
   assert.throws(() => synthesizeFilter({ ...base, cutoff_hz: 0 }), /cutoff_hz/);
   assert.throws(() => synthesizeFilter({ ...base, height_mm: Number.NaN }), /height_mm/);
   assert.throws(() => synthesizeFilter({ ...base, thickness_mm: -1 }), /thickness_mm/);

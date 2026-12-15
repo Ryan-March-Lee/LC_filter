@@ -6,6 +6,16 @@ export * from './prototype.js';
 export * from './lowpass.js';
 export * from './layout.js';
 
+function describeValue(value) {
+  // The topology rejection must stay a TypeError even when the caller passes an
+  // object whose type conversion throws (null prototype, hostile toPrimitive).
+  try {
+    return String(value);
+  } catch {
+    return `an unprintable ${typeof value}`;
+  }
+}
+
 /**
  * Synthesize the stepped-impedance lowpass and translate its layout to the board origin.
  * Defaults follow `python -m lc_filter.synth lowpass`; all dimensional inputs are mm.
@@ -18,7 +28,7 @@ export function synthesizeFilter(params = {}) {
   }
   const topology = params.topology;
   if (topology !== undefined && topology !== 'lowpass') {
-    throw new TypeError(`topology must be 'lowpass' when provided, got ${String(topology)}`);
+    throw new TypeError(`topology must be 'lowpass' when provided, got ${describeValue(topology)}`);
   }
   const design = lowpass.synthesize_stepped_lowpass({
     er: params.er,
