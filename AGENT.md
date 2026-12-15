@@ -33,6 +33,8 @@
 | [`docs/api-doc-discrepancies.md`](docs/api-doc-discrepancies.md) | 4.1.128 文档与运行时差异：现象、复现、可行替代方案、原因确认状态及后续影响 | 调用立创 API 前、排查版本差异、升级客户端或开始阶段二任意多边形绘图时 |
 | [`docs/dev/stage5-phase0-baseline.md`](docs/dev/stage5-phase0-baseline.md) | 阶段五阶段 0 执行记录：冻结范围与工作区边界、旧带通实验复现基点 `04cb7b6`、公开 API 删除/保留清单及 Python/Node 基线测试结果 | 审计带通移除范围、确认保留共享能力或复现旧带通实验之前 |
 | [`docs/dev/stage5-release-notes.md`](docs/dev/stage5-release-notes.md) | 阶段五 `0.2.0` 发布说明：破坏性删除的 CLI/API 与扩展能力、保留的低通与共享模型、旧带通实验复现提交及旧版图渲染边界、构建与端到端验证结果 | 升级到 `0.2.0`、确认破坏性变更或复现旧带通实验之前 |
+| [`docs/filter-spec-entry-需求说明书.md`](docs/filter-spec-entry-需求说明书.md) | 需求说明书：只以中心频点、带宽为必填输入的目标，当前两个入口的参数现状，待查问题与未决影响 | 讨论滤波器指标入口、判断调查范围之前 |
+| [`docs/filter-spec-entry-需求与裁决.md`](docs/filter-spec-entry-需求与裁决.md) | 需求与裁决记录：原始原话、范围依据与尚未回答的裁决问题 | 回查需求授权依据、确认未决项状态之前 |
 
 <!-- 新增文档时在上表追加一行；细节写进子文档，本文件保持简短。 -->
 
