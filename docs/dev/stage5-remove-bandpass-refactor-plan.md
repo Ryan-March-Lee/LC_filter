@@ -3,7 +3,7 @@
 # 阶段五重构计划：移除平行耦合带通，仅保留阶梯阻抗低通
 
 > 日期：2026-12-15
-> 状态：**计划已按执行顺序重编号为步骤 1–24（各步骤标题保留原编号）；步骤 1–15 已完成，步骤 16–24（bundle 重建、文档同步、构建发布）待执行；阶段 0 基线见 [阶段 0 基线记录](stage5-phase0-baseline.md)**
+> 状态：**计划已按执行顺序重编号为步骤 1–24（各步骤标题保留原编号）；步骤 1–16 已完成，步骤 17–24（文档同步、构建发布）待执行；阶段 0 基线见 [阶段 0 基线记录](stage5-phase0-baseline.md)**
 > 目标：第一版仅保留阶梯阻抗低通，移除平行耦合微带带通及耦合线相关业务逻辑。
 > 原则：小步骤提交、先解引用再删除、保留共享微带与通用 EDA 能力、历史实验可追溯。
 
@@ -337,7 +337,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - `uv run pytest -q` 为 `187 passed`。
 - 低通 CLI 冒烟通过，带通命令返回非零退出码。
 
-### 阶段 3：扩展 JS 核心与 UI 移除（步骤 13–15 已完成，步骤 16 待执行）
+### 阶段 3：扩展 JS 核心与 UI 移除（步骤 13–16 已完成）
 
 #### 步骤 13（原 3.3）清理 iframe UI（M，已完成）
 
@@ -402,7 +402,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - 扩展核心无带通/耦合 import。
 - 扩展加载入口不变。
 
-#### 步骤 16（原 3.4）重建 iframe bundle（XS，待执行）
+#### 步骤 16（原 3.4）重建 iframe bundle（XS，已完成）
 
 **执行策略**
 
@@ -608,7 +608,8 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 7. `4b710dd`：`refactor: remove bandpass controls from extension UI`（步骤 13）
 8. `e630255`：`refactor: make extension core lowpass-only`（步骤 14）
 9. `7dea793`：`refactor: delete extension bandpass and coupled modules`（步骤 15）
-10. `build: rebuild lowpass-only iframe bundle`（步骤 16）
+10. 步骤 16：重建 `extension/iframe/bundle.js`（生成产物已被 `extension/.gitignore`
+    忽略，执行结果由 `npm run build:iframe` 生成，不形成独立源码提交）
 11. `docs: update supported topology and archive historical notes`（步骤 17–20）
 12. `build: verify lowpass-only packages and end-to-end flow`（步骤 21–23）
 13. `chore: release 0.2.0 lowpass-only first version`（步骤 24）
