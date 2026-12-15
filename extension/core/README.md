@@ -1,7 +1,8 @@
 # LC filter synthesis core
 
 Browser-compatible ES modules ported directly from `src/lc_filter/synth/`.
-There are no runtime dependencies or Node built-in imports.
+They cover the stepped-impedance lowpass only. There are no runtime
+dependencies or Node built-in imports.
 
 ## Complete synthesis
 
@@ -9,26 +10,25 @@ There are no runtime dependencies or Node built-in imports.
 import { synthesizeFilter } from './core/index.js';
 
 const { layout, report, summary } = synthesizeFilter({
-  topology: 'lowpass',       // or 'bandpass'
-  cutoff_hz: 2e9,            // required for lowpass
-  center_hz: 2.4e9,          // required for bandpass
-  fbw: 0.1,                  // bandpass fractional bandwidth
+  cutoff_hz: 2e9,            // required
   er: 4.4,
   height_mm: 0.8,
   order: 3,
   ripple_db: 0.1,
   z0_ohm: 50,
-  z_high_ohm: 100,           // lowpass only
-  z_low_ohm: 25,             // lowpass only
+  z_high_ohm: 100,
+  z_low_ohm: 25,
   feed_length_mm: 5,
   board_margin_mm: 2,
   thickness_mm: 0.035,
-  min_gap_mm: 0.1,           // bandpass only
-  max_gap_mm: 5,             // bandpass only
   origin_x_mm: 0,
   origin_y_mm: 0,
 });
 ```
+
+There is no topology selector. Omitting `topology`, or passing `undefined` or
+`'lowpass'`, synthesizes a lowpass; every other value (including `null` and
+`'bandpass'`) throws `TypeError`.
 
 Defaults match the Python CLI. `layout` follows the `layout.json` v2 shape;
 origin offsets translate its board outline, copper polygons, pads, and text
@@ -38,20 +38,18 @@ parameter name; unattainable geometry and process-limit violations throw
 
 ## Individual exports
 
-All six Python modules have corresponding exports from `index.js`:
+The Python modules have corresponding exports from `index.js`:
 
 - `microstrip.js`: `analyze`, `synthesize_width`, `effective_permittivity`,
   `characteristic_impedance`, wavelength/electrical-length utilities,
   `open_end_extension_mm`, `ETA0`, `C_MM_PER_S`.
 - `prototype.js`: `chebyshev_g_values`, `butterworth_g_values`.
 - `lowpass.js`: `synthesize_stepped_lowpass`.
-- `coupled.js`: `analyze_coupled`, `synthesize_coupled`.
-- `bandpass.js`: `j_inverters`, `synthesize_parallel_coupled_bandpass`,
-  `feed_width_mm`.
-- `layout.js`: stepped/bandpass layout builders and report functions.
+- `layout.js`: `build_stepped_layout`, `design_report`,
+  `stepped_strip_polygon`.
 
-Synthesis functions take an options object; microstrip and coupled analysis
-functions take positional geometry arguments followed by an options object.
+Synthesis functions take an options object; microstrip analysis functions take
+positional geometry arguments followed by an options object.
 
 ## Regression tests
 

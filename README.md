@@ -4,12 +4,11 @@
 
 当前进度：**阶段一、阶段二、阶段三已完成实机验证**。实测客户端版本为
 JLCEDA Pro 4.1.128。阶段三已接入保存验收、PCB DRC、PNG/Gerber 导出、内容检查和失败阶段报告；
-普通与 headless 模式均已实机跑通。阶段四已实现两种拓扑：阶跃阻抗低通和平行耦合带通，
-均可从指标综合到 `layout.json`；新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad
-铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型（含 Jansen
-铜厚与 Kirschning–Jansen 色散）。低通实机 DRC **0 违规通过**，带通 3 项
-`No Connection` 为内部浮空谐振器（拓扑特性）；全量 232 项自动化测试通过。
-两种拓扑的说明见 [docs/dev/stage4-implementation.md](docs/dev/stage4-implementation.md)。
+普通与 headless 模式均已实机跑通。阶段四已实现阶梯阻抗低通综合，可从指标综合到
+`layout.json`；新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与
+Kirschning–Jansen 色散。低通实机 DRC **0 违规通过**；全量 187 项 Python 测试与
+16 项扩展 Node 测试通过。低通实现细节见
+[docs/dev/stage4-implementation.md](docs/dev/stage4-implementation.md)。
 
 阶段二输入格式见 [docs/layout-json.md](docs/layout-json.md)，模块与命令见
 [docs/dev/stage2-implementation.md](docs/dev/stage2-implementation.md)，阶段三验收与 DRC 语义见
@@ -29,6 +28,23 @@ JLCEDA Pro 4.1.128。阶段三已接入保存验收、PCB DRC、PNG/Gerber 导�
 脚本不会覆盖已有工程。
 
 CLI 默认位于 `D:\LC_EDA\lceda-pro\lceda-pro.exe`；其他安装位置可传 `--cli`。
+
+## 阶梯阻抗低通综合
+
+只支持阶梯阻抗低通。综合并写出 `layout.json` 与报告：
+
+```bash
+uv run python -m lc_filter.synth lowpass \
+  --cutoff-hz 2e9 --er 4.4 --height-mm 0.8 \
+  --order 3 --ripple-db 0.1 \
+  --z-high 100 --z-low 25 \
+  --output build/stage4/lpf-layout.json \
+  --report build/stage4/lpf-report.json
+```
+
+`--thickness-mm 0.035`（1 oz 铜）是默认值；传 `0` 退回零厚度模型。
+`python -m lc_filter.synth --help` 只列出 `lowpass` 子命令。
+生成的 `layout.json` 可继续走下面的 `lc_filter.eda render` 链路。
 
 ## 运行阶段二/三完整链路
 
@@ -96,4 +112,5 @@ uv run python -m lc_filter.eda render examples/layout.json --output build/stage2
 实心 Fill 的轮廓线宽读回固定为 0.2 mil 且无图形效果，因此不核对该属性。此前 live5/live6 的转译计划完全一致。
 正常 render 的 `--output` 必须是新目录或空目录；失败运行只清理本次创建的工程，验证失败先关 session 再删除，
 部分复制失败也会清理部分工程，并保留诊断 logs/report。输入限制与完整结果见
-[阶段二实现说明](docs/dev/stage2-implementation.md)。滤波器综合尚未实现。
+[阶段二实现说明](docs/dev/stage2-implementation.md)。上一节的低通综合命令生成同样格式的
+`layout.json`，可直接用本节命令校验与渲染。
