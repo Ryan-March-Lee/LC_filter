@@ -104,7 +104,7 @@ def test_port_pads_sit_at_the_strip_ends() -> None:
     assert pads["GND1"]["net"] == "GND"
 
 
-def test_synthesis_cli_writes_a_valid_layout(tmp_path) -> None:
+def test_synthesis_cli_supports_only_lowpass(tmp_path, capsys) -> None:
     from lc_filter.synth.__main__ import main as synth_main
 
     output = tmp_path / "layout.json"
@@ -130,3 +130,16 @@ def test_synthesis_cli_writes_a_valid_layout(tmp_path) -> None:
     report_data = json.loads(report.read_text(encoding="utf-8"))
     assert report_data["filter"]["order"] == 3
     assert report_data["filter"]["thickness_mm"] == 0.035
+
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as help_exit:
+        synth_main(["--help"])
+    assert help_exit.value.code == 0
+    help_text = capsys.readouterr().out
+    assert "lowpass" in help_text
+    assert "bandpass" not in help_text
+
+    with pytest.raises(SystemExit) as rejected:
+        synth_main(["bandpass"])
+    assert rejected.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
