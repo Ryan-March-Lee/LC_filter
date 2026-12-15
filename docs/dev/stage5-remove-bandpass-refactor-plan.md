@@ -3,7 +3,7 @@
 # 阶段五重构计划：移除平行耦合带通，仅保留阶梯阻抗低通
 
 > 日期：2026-12-15
-> 状态：**计划已按执行顺序重编号为步骤 1–24（各步骤标题保留原编号）；步骤 1–12 已完成，步骤 13–24（扩展移除、文档同步、构建发布）待执行；阶段 0 基线见 [阶段 0 基线记录](stage5-phase0-baseline.md)**
+> 状态：**计划已按执行顺序重编号为步骤 1–24（各步骤标题保留原编号）；步骤 1–14 已完成，步骤 15–24（模块删除、文档同步、构建发布）待执行；阶段 0 基线见 [阶段 0 基线记录](stage5-phase0-baseline.md)**
 > 目标：第一版仅保留阶梯阻抗低通，移除平行耦合微带带通及耦合线相关业务逻辑。
 > 原则：小步骤提交、先解引用再删除、保留共享微带与通用 EDA 能力、历史实验可追溯。
 
@@ -337,9 +337,9 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - `uv run pytest -q` 为 `187 passed`。
 - 低通 CLI 冒烟通过，带通命令返回非零退出码。
 
-### 阶段 3：扩展 JS 核心与 UI 移除（步骤 13–16，待执行）
+### 阶段 3：扩展 JS 核心与 UI 移除（步骤 13–14 已完成，步骤 15–16 待执行）
 
-#### 步骤 13（原 3.3）清理 iframe UI（M，待执行）
+#### 步骤 13（原 3.3）清理 iframe UI（M，已完成）
 
 **执行策略**
 
@@ -362,7 +362,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - 页面只显示低通参数。
 - 修改参数后可正常生成低通版图，无控制台空引用错误。
 
-#### 步骤 14（原 3.1）解耦扩展 `core/index.js` 与 `core/layout.js`（M，待执行）
+#### 步骤 14（原 3.1）解耦扩展 `core/index.js` 与 `core/layout.js`（M，已完成）
 
 **执行策略**
 
@@ -605,8 +605,8 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 后续建议提交：
 
-7. `refactor: remove bandpass controls from extension UI`（步骤 13）
-8. `refactor: make extension core lowpass-only`（步骤 14）
+7. `4b710dd`：`refactor: remove bandpass controls from extension UI`（步骤 13）
+8. `e630255`：`refactor: make extension core lowpass-only`（步骤 14）
 9. `refactor: delete extension bandpass and coupled modules`（步骤 15）
 10. `build: rebuild lowpass-only iframe bundle`（步骤 16）
 11. `docs: update supported topology and archive historical notes`（步骤 17–20）
