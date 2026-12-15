@@ -3,7 +3,7 @@
 # 阶段五重构计划：移除平行耦合带通，仅保留阶梯阻抗低通
 
 > 日期：2026-12-15
-> 状态：**计划已落盘，阶段 0 已完成（见 [阶段 0 基线记录](stage5-phase0-baseline.md)），阶段 1 尚未开始**
+> 状态：**计划已落盘，阶段 0 已完成并复核（见 [阶段 0 基线记录](stage5-phase0-baseline.md)），阶段 1 尚未开始**
 > 目标：第一版仅保留阶梯阻抗低通，移除平行耦合微带带通及耦合线相关业务逻辑。
 > 原则：小步骤提交、先解引用再删除、保留共享微带与通用 EDA 能力、历史实验可追溯。
 
@@ -49,11 +49,11 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 | 删除 JS 带通/耦合模块 | 2 个文件，约 347 行 |
 | 改写 Python 主链路 | 3 个文件，约 305 行带通逻辑移除 |
 | 改写扩展核心与 UI | 5 个源码/配置文件 |
-| 删除 Python 带通测试 | 3 个文件，43 项 |
+| 删除 Python 带通测试 | 3 个文件，45 项 |
 | 删除 Node 带通/耦合测试 | 3 项，改写 4 项 |
 | 改写 fixture 生成器与共享 fixture | 2 个文件 |
 | 同步现行文档 | 5–7 个文件 |
-| 预计剩余测试 | Python 189 项；Node 16 项 |
+| 预计剩余测试 | Python 187 项；Node 16 项 |
 
 整体为**中等规模、低算法风险、中等 API/UI 回归风险**。按本计划拆步后，单步工作量
 控制在 15 分钟至 2 小时，整体建议按 1.5–3 个工作日估算。
@@ -83,9 +83,26 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 | D9 | 项目与扩展按破坏性 API 变更提升到 `0.2.0` | 公开 Python/JS API 和 CLI 行为发生变化 |
 | D10 | 生成文件只通过构建产生，不手工编辑 | `bundle.js`、wheel、eext 均为产物，手工修改会掩盖源文件遗漏 |
 | D11 | 不做全局自动格式化 | 避免产生与移除无关的大面积 diff |
-| D12 | 既有 Node 测试失败单独处理 | 当前 `render.test.mjs:93` 已有 mil 严格相等失败，不应混入带通移除提交 |
+| D12 | 既有 Node 测试失败单独处理 | `render.test.mjs:93`/`:94` 的 mil 精度失败已由 `6678cfb` 单独修复，不混入带通移除提交 |
 
 ## 5. 分阶段执行计划
+
+> **执行顺序约束（复核修正）**：每个代码提交都必须能独立通过 import 与现有测试。
+> 不得在调用方、测试或 fixture 生成器仍引用目标符号时删除该符号。实际提交顺序为：
+>
+> 1. `2.1` 删除 Python 带通/耦合专属测试（`187 passed`）。
+> 2. `4.2` 迁移 Node 测试中的带通/耦合引用（旧 JS 导出仍在，`16 passed`）。
+> 3. `4.1` 迁移 fixture 生成器、重新生成 `formulas.json` 并删除 `bandpass.json`（`16 passed`）。
+> 4. `4.3` 通用 EDA 多 polygon 回归（已完成，见该节）。
+> 5. `1.1` 与 `1.2` 合并为同一提交：移除 Python layout/导出/CLI 的带通入口。
+> 6. `1.3` 删除 Python 带通/耦合模块。
+> 7. `3.3` 清理 iframe UI 的 topology 控件（旧核心此时仍接受低通）。
+> 8. `3.1` 将扩展核心改为低通专用（Node 测试和 fixture 已迁移）。
+> 9. `3.2` 删除扩展带通/耦合模块。
+> 10. `3.4` 重建 iframe bundle。
+> 11. 阶段 5 文档同步；阶段 6 构建、验收与发布。
+>
+> 下文各小节编号仅标识工作项；若进一步拆分，每一步仍须满足上述可导入、可测试约束。
 
 ### 阶段 0：冻结范围与建立基线
 
@@ -95,9 +112,12 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 - 记录当前 HEAD、Python 测试结果和 Node 测试结果。
 - 列出当前未提交文件，明确保护既有内容：
-  - `AGENT.md`：仅允许步骤 5.4 追加本计划索引，不覆盖已有条目。
+  - `AGENT.md`：仅允许步骤 5.4 在文档目录表追加阶段五基线记录及后续文档索引，
+    不修改或覆盖已有条目。
   - `docs/dev/stage4-ads-500mhz-assessment.md`：不修改。
   - `docs/dev/stage4-stepped-lowpass-500mhz-assessment.md`：不修改。
+  - `D:\ADS_AutoWorkflow_IO\local\LC_filter_stepped_500MHz_20261215`：只读历史低通
+    评估目录，不修改；不属于旧带通复现输入。
 - 后续所有提交只包含明确列出的文件。
 
 **技术决定**
@@ -115,7 +135,9 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **执行策略**
 
 - 在重构说明中记录旧实验基于提交 `04cb7b6`。
-- 确认外部目录 `LC_filter_precision_20261214` 和 `LC_filter_500MHz_20261215` 保持不变。
+- 确认外部目录 `LC_filter_precision_20261214`、`LC_filter_500MHz_20261215`
+  （旧带通复现输入）和 `LC_filter_stepped_500MHz_20261215`（阶段四低通评估，
+  只读）保持不变。
 - 不尝试让旧 ADS 脚本兼容移除后的新 API。
 
 **技术决定**
@@ -148,7 +170,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 ### 阶段 1：Python 主链路解耦与删除
 
-#### 1.1 先解耦 `synth/layout.py`（M）
+#### 1.1 先解耦 `synth/layout.py`（M，与 1.2 合并为同一提交）
 
 **执行策略**
 
@@ -160,6 +182,8 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **技术决定**
 
 - 先改调用方，再删除模块，避免中间状态 import 失败。
+- `synth/__init__.py` 当前从 `layout.py` 导入带通报告函数，因此 1.1 不能单独提交；
+  必须与 1.2 的导出清理放在同一提交，提交前 `tests/test_bandpass_layout.py` 已由 2.1 删除。
 - 不把共享辅助函数误判为带通专用。
 
 **验收标准**
@@ -167,7 +191,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - 低通 layout 输出与改动前一致。
 - `tests/test_layout.py`、`tests/test_pads.py` 通过。
 
-#### 1.2 清理公开导出与 synth CLI（M）
+#### 1.2 清理公开导出与 synth CLI（M，与 1.1 合并为同一提交）
 
 **执行策略**
 
@@ -189,6 +213,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 **执行策略**
 
+- 前提：2.1 已删除 Python 专属测试，4.1 已让 fixture 生成器不再导入这两个模块。
 - 删除 `src/lc_filter/synth/bandpass.py`。
 - 删除 `src/lc_filter/synth/coupled.py`。
 - 更新 `microstrip.py` 文件头中残留的耦合线假设说明。
@@ -201,30 +226,31 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **验收标准**
 
 - `lc_filter.synth` 可正常 import。
-- 全仓库 Python 源码无带通/耦合业务 import。
+- 全仓库 Python 源码与 `extension/tests/generate_fixtures.py` 无带通/耦合业务 import。
 
 ---
 
 ### 阶段 2：Python 测试收敛
 
-#### 2.1 删除带通/耦合专属测试（XS）
+#### 2.1 删除带通/耦合专属测试（XS，按第 5 节顺序先执行）
 
 **执行策略**
 
 删除：
 
-- `tests/test_bandpass.py`（16 项）
-- `tests/test_coupled.py`（19 项）
+- `tests/test_bandpass.py`（15 项）
+- `tests/test_coupled.py`（22 项）
 - `tests/test_bandpass_layout.py`（8 项）
 
 **技术决定**
 
 - 保留 `test_microstrip.py`、`test_prototype.py`、`test_lowpass.py`、
   `test_layout.py`、`test_pads.py` 及通用 EDA 测试。
+- 这是删除 Python 公开 API 前必须先完成的引用清理提交；删除后总计 187 项。
 
 **验收标准**
 
-- Python 测试数量由 232 降为 189。
+- Python 测试数量由 232 降为 187（删除 45 项）。
 
 #### 2.2 补充低通 CLI 与 API 边界回归（S）
 
@@ -240,36 +266,40 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 **验收标准**
 
-- `uv run pytest -q` 为 `189 passed`。
+- `uv run pytest -q` 为 `187 passed`。
 - 低通 CLI 冒烟通过，带通命令返回非零退出码。
 
 ---
 
 ### 阶段 3：扩展 JS 核心与 UI 移除
 
-#### 3.1 解耦扩展 `core/index.js` 与 `core/layout.js`（M）
+#### 3.1 解耦扩展 `core/index.js` 与 `core/layout.js`（M，在 4.2 与 3.3 之后执行）
 
 **执行策略**
 
 - 删除 coupled/bandpass import 和 export。
-- 将 `synthesizeFilter` 改为低通专用入口。
+- 将 `synthesizeFilter` 改为低通专用入口：省略 `topology` 或传
+  `topology: undefined` / `'lowpass'` 时执行低通；`topology: null`、`'bandpass'`
+  及其他任何非 `'lowpass'` 值抛出清晰的 `TypeError`。
 - 删除 `build_bandpass_layout`、`bandpass_report` 及 `feed_width_mm` 导入。
 - 保留共享 layout、origin 平移、port pad 和地平面逻辑。
 
 **技术决定**
 
 - 采用 D3：不在 UI 或 API 中保留名义 topology。
-- 先改引用再删除 JS 模块。
+- 先改引用再删除 JS 模块；Node 测试引用已由 4.2 迁移，UI 已由 3.3 清理。
 
 **验收标准**
 
 - 扩展核心可 import。
 - 低通 design/layout/report/summary 与 Python fixture 一致。
+- `topology: null`、`'bandpass'` 和未知值均抛出 `TypeError`。
 
 #### 3.2 删除扩展带通与耦合模块（XS）
 
 **执行策略**
 
+- 前提：3.1 已移除核心导出与引用。
 - 删除 `extension/core/bandpass.js`。
 - 删除 `extension/core/coupled.js`。
 - 更新 `extension/extension.json` 的描述，移除带通说明。
@@ -283,7 +313,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - 扩展核心无带通/耦合 import。
 - 扩展加载入口不变。
 
-#### 3.3 清理 iframe UI（M）
+#### 3.3 清理 iframe UI（M，在 3.1 之前执行）
 
 **执行策略**
 
@@ -298,7 +328,8 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **技术决定**
 
 - UI 与事件逻辑同批修改，避免空引用。
-- 版本显示不一致可作为独立小修复，不与移除逻辑绑定。
+- 先于 3.1 执行，使旧核心在 UI 提交后仍接受低通综合，避免页面提交带通参数。
+- 版本显示不一致由 6.5 统一处理，不与移除逻辑绑定。
 
 **验收标准**
 
@@ -325,7 +356,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 ### 阶段 4：扩展测试与 fixture 迁移
 
-#### 4.1 迁移 fixture 生成器与共享数据（S）
+#### 4.1 迁移 fixture 生成器与共享数据（S，在 4.2 之后执行）
 
 **执行策略**
 
@@ -338,15 +369,18 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 **技术决定**
 
+- 先由 4.2 移除 Node 测试对旧字段的使用，再重新生成 `formulas.json`；这样删除字段的
+  同一次提交不会让 Node 测试读取缺失数据。
+- 生成器在 Python 模块删除前先移除 import，保证 1.3 删除模块后生成器仍可运行。
 - `formulas.json` 由生成器产生，不手工删除字段后继续使用。
 - 保留微带、原型和低通 fixture。
 
 **验收标准**
 
-- 生成器可独立运行。
+- 生成器可独立运行，且无 bandpass/coupled import。
 - fixture 中只剩微带、原型和低通数据。
 
-#### 4.2 收敛 Node 测试（S）
+#### 4.2 收敛 Node 测试（S，在 4.1 之前执行）
 
 **执行策略**
 
@@ -359,13 +393,34 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 **技术决定**
 
-- 既有 mil 严格相等失败按 D12 单独记录；若发布要求全绿，先独立修复或明确豁免。
-- 不通过删除通用 render 测试来“制造全绿”。
+- 既有 mil 严格相等失败已由独立提交 `6678cfb` 修复（两处断言改为 `1e-6` 容差）；
+  本步骤只迁移带通/耦合引用，不通过删除通用 render 测试来“制造全绿”。
+- 先移除测试中的旧导出/字段引用，再由 4.1 更新 fixture 和 3.1 删除核心导出。
 
 **验收标准**
 
 - Node 测试总数由 19 降为 16。
-- 在不处理既有失败时，结果为 `15 passed, 1 known failure`。
+- 16 项全部通过，其中 `render.test.mjs` 的原有 mil 失败已独立修复。
+
+#### 4.3 通用 EDA 多 polygon 回归（S，复核时已完成）
+
+**执行策略**
+
+- 不恢复带通综合 API，使用现有 v2 测试覆盖多块铜皮：
+  - `tests/test_pads.py` 在 v2 布局中追加第二块铜皮，断言 `translate_layout` 保留两块。
+  - `extension/eda/render.test.mjs` 的通用 v2 布局包含两块铜皮，断言两块都被创建并计数。
+- 复核时由独立提交 `0453205` 完成；不增加测试项数量（删除前 Python 232、Node 19，
+  删除后 Python 187、Node 16）。
+
+**技术决定**
+
+- D5 要求旧版多 polygon layout 继续被通用 EDA 校验和渲染；用通用层回归固定这一边界，
+  不依赖已删除的带通模块。
+
+**验收标准**
+
+- 多 polygon v2 layout 的 validate/translate/render 测试通过。
+- 后续阶段不得删除或削弱该覆盖。
 
 ---
 
@@ -426,36 +481,41 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 
 **执行策略**
 
-- 在 `AGENT.md` 中更新阶段四描述，登记本计划。
-- 保留已有两份 500 MHz 评估文档索引。
-- 将本计划的索引行与已有改动一起审查，避免覆盖。
+- 在 `AGENT.md` 文档目录表末尾追加阶段五基线记录索引（及后续文档索引），不改写
+  已有阶段四或其他索引条目。
+- 阶段四实现说明的历史范围说明在 5.2 的 `stage4-implementation.md` 中完成，
+  不通过修改 `AGENT.md` 的阶段四行实现。
+- 保留已有两份 500 MHz 评估文档索引，不在 `AGENT.md` 重写其摘要。
+- 将新增索引行与已有改动一起审查，避免覆盖。
 
 **技术决定**
 
-- 只做精确的局部编辑，不重写整个 `AGENT.md`。
+- 只做精确的局部追加，不重写整个 `AGENT.md`；`AGENT.md` 的受保护边界优先于旧版
+  计划的“更新阶段四描述”。
 
 **验收标准**
 
-- `AGENT.md` 能链接到本计划，且原有索引不丢失。
+- `AGENT.md` 能链接到本计划和阶段 0 基线记录，且原有索引不丢失、不变更。
 
 ---
 
 ### 阶段 6：构建、验收与发布准备
 
-#### 6.1 独立处理既有 Node 失败（S，可选前置）
+#### 6.1 独立处理既有 Node 失败（已完成，S）
 
 **执行策略**
 
-- 若发布门槛要求 Node 全绿，将 `render.test.mjs:93` 的严格相等改为合理容差比较。
-- 该修复单独提交，不混入带通移除。
+- 已由独立提交 `6678cfb` 将 `render.test.mjs:93` 与 `:94` 的 mil 严格相等改为
+  `1e-6` 容差；`render.js` 的 mil 输出保留 6 位小数。
+- 该修复不包含带通移除；带通移除提交不得回退这对断言。
 
 **技术决定**
 
-- 不把既有失败归因于本次重构，也不静默忽略。
+- 不把既有失败归因于本次重构，也不静默忽略；按 D12 单独提交。
 
 **验收标准**
 
-- 独立修复后 Node 16 项全部通过；或发布说明明确记录既有失败豁免。
+- 当前 Node 19 项全部通过；带通移除后 16 项全部通过。
 
 #### 6.2 包内容审计（S）
 
@@ -515,13 +575,22 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **验收标准**
 
 - 受控源码和测试无带通/耦合业务残留。
+- 4.3 的多 polygon v2 回归仍通过，旧带通 `layout.json` 未被通用 EDA 拒绝或收紧。
 - 低通测试、构建和冒烟结果均达到预期。
 
 #### 6.5 版本与发布说明（XS）
 
 **执行策略**
 
-- 项目版本与扩展版本提升到 `0.2.0`。
+- 将产品版本统一提升到 `0.2.0`，明确同步以下来源：
+  - Python：`pyproject.toml` 的 `[project].version`；运行 `uv lock` 更新 `uv.lock`
+    中 `lc-filter` 条目，不手工编辑 lock。
+  - EasyEDA 扩展：`extension/extension.json`、`extension/package.json`、
+    `extension/package-lock.json`（顶层与根 package 两处）。
+  - 扩展运行时与显示：`extension/src/index.js` 的 `EXTENSION_VERSION`、
+    `extension/iframe/index.html` 的版本显示。
+  - 私有包 `extension/core/package.json` 同步为 `0.2.0`，避免内部版本漂移；本次
+    不新增自动版本注入机制。
 - 发布说明列出：
   - 删除的 CLI/API。
   - 保留的低通与共享模型。
@@ -531,33 +600,44 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 **技术决定**
 
 - 版本提升放在所有删除和文档同步之后，避免中间提交版本混乱。
+- 以扩展元数据版本为发布版本来源；打包后核对 `extension.json`、自检返回值与
+  iframe 显示一致。Python 包版本独立在 `pyproject.toml` 维护并同步到 lock。
 
 **验收标准**
 
-- 版本号一致，发布说明完整，破坏性变更明确可见。
+- 上述版本位置全部为 `0.2.0`，`uv build` 与 `npm run build` 产物的元数据一致，
+  `selfTest().version` 与扩展版本一致。
+- 发布说明完整，破坏性变更明确可见。
 
 ## 6. 提交拆分建议
 
-建议至少拆为以下可审查提交：
+建议按第 5 节执行顺序拆为以下可审查提交。
 
-1. `docs: record bandpass removal refactor plan`
-2. `refactor: detach lowpass layout from bandpass`
-3. `refactor: remove bandpass from synth public API and CLI`
-4. `refactor: delete coupled-line synthesis modules`
-5. `test: remove bandpass-only Python coverage`
-6. `refactor: make extension core lowpass-only`
-7. `refactor: remove bandpass controls from extension UI`
-8. `test: migrate extension fixtures and coverage`
-9. `docs: update supported topology and archive historical notes`
-10. `build: verify lowpass-only packages and end-to-end flow`
-11. `chore: release 0.2.0 lowpass-only first version`
+已完成的前置独立提交（不并入带通移除）：
 
-如既有 Node 测试失败需要先修复，增加一个独立提交，不并入上述带通移除提交。
+- `6678cfb`：`test: account for mil rounding in render assertions`
+- `0453205`：`test: cover multi-polygon v2 layouts in generic EDA`
+
+后续建议提交：
+
+1. `test: remove bandpass-only Python coverage`
+2. `test: converge Node tests on the lowpass-only core`
+3. `test: migrate extension fixtures to lowpass-only data`
+4. `refactor: remove bandpass from synth public API and CLI`（1.1 与 1.2 同一提交）
+5. `refactor: delete coupled-line synthesis modules`
+6. `refactor: remove bandpass controls from extension UI`
+7. `refactor: make extension core lowpass-only`
+8. `refactor: delete extension bandpass and coupled modules`
+9. `build: rebuild lowpass-only iframe bundle`
+10. `docs: update supported topology and archive historical notes`
+11. `build: verify lowpass-only packages and end-to-end flow`
+12. `chore: release 0.2.0 lowpass-only first version`
 
 ## 7. 总体验收清单
 
-- [ ] Python 测试 `189 passed`
-- [ ] Node 测试 16 项；既有失败已独立修复或明确豁免
+- [ ] Python 测试 `187 passed`
+- [ ] Node 测试 16 项全部通过（既有 mil 失败已由 `6678cfb` 独立修复）
+- [ ] 多 polygon v2 layout 的通用 EDA 回归通过（`0453205`）
 - [ ] synth CLI 只提供 `lowpass`
 - [ ] 扩展 UI 只显示低通参数
 - [ ] wheel/eext 不含带通或耦合模块
@@ -565,7 +645,7 @@ synth/__init__、synth/__main__ → bandpass/coupled/layout
 - [ ] EasyEDA 客户端可用时低通实机 render 通过
 - [ ] 当前文档只描述低通，历史文档已标注
 - [ ] 旧 ADS 实验仍可通过提交 `04cb7b6` 复现
-- [ ] `AGENT.md` 与两份 500 MHz 评估报告未被误覆盖
+- [ ] `AGENT.md` 只追加索引且未被误覆盖，两份 500 MHz 评估报告正文未改
 - [ ] 无共享微带模型、原型或通用 EDA 能力被误删
 
 ## 8. 回退策略

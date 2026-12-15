@@ -4,7 +4,7 @@
 
 > 日期：2026-12-15
 > 对应计划：[`stage5-remove-bandpass-refactor-plan.md`](stage5-remove-bandpass-refactor-plan.md)
-> 状态：**阶段 0 已完成，阶段 1 尚未开始**
+> 状态：**阶段 0 已完成并复核，阶段 1 尚未开始**
 
 本文件是阶段 0（0.1–0.3）的书面记录，供后续阶段审计和回归对照使用。
 
@@ -28,6 +28,9 @@ Node 明细：
 - 已知失败：`extension/eda/render.test.mjs:93` 的 `assert.equal(pad[3], 1000 / 25.4)`，
   `actual 39.370079`，`expected 39.37007874015748`。按决定 D12，该失败不在带通移除
   提交中处理，需另行修复或明确豁免。
+- 复核修正：该失败已由独立提交 `6678cfb` 修复；同文件第 94 行的焊盘长度断言也有
+  相同的 6 位小数舍入差异，已一并改为 `1e-6` 容差。该提交不包含带通移除，
+  Node 测试现为 `19 passed`；带通移除提交不得回退此修复。
 
 ### 开始时未提交内容
 
@@ -43,9 +46,12 @@ Node 明细：
 
 ### 工作区边界（受保护内容）
 
-- `AGENT.md`：**仅允许**步骤 5.4 追加本计划及后续文档索引，不覆盖已有条目。
+- `AGENT.md`：**仅允许**步骤 5.4 在文档目录表追加阶段五基线记录及后续文档索引，不修改
+  或覆盖已有条目；阶段四索引行保持原样，历史范围说明在 `stage4-implementation.md` 本身标注。
 - `docs/dev/stage4-ads-500mhz-assessment.md`：不修改。
 - `docs/dev/stage4-stepped-lowpass-500mhz-assessment.md`：不修改。
+- `D:\ADS_AutoWorkflow_IO\local\LC_filter_stepped_500MHz_20261215`：阶段四低通评估产物，
+  仅作历史参考、不修改；它不属于旧带通复现输入，但所有旧 ADS 实验均通过 `04cb7b6` 复现。
 - 后续所有提交只包含明确列出的文件，不把已有实验报告与代码移除混合提交。
 - 不使用 `git reset`、`git clean` 或全工作区 stash。
 - 记录时 `git stash list` 为空，工作区无未提交改动。
@@ -58,18 +64,43 @@ Node 明细：
   该提交是带通/耦合模块被移除前最后一个包含它们的提交。
 - 外部实验目录（非 Git 仓库），阶段 0 确认保持不变：
 
-| 目录 | 文件数 | 记录时文件清单 SHA-256 |
-| --- | --- | --- |
-| `D:\ADS_AutoWorkflow_IO\local\LC_filter_precision_20261214` | 192 | `6c34bd9c7396ebd2ec98923b47cd67fac8ddef7cc1b4a602d8aec23091d01361` |
-| `D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215` | 99 | `28f07c31b75630478363a824a1b5aee456ab3ec11be1aae2cc5ebd53f419a76d` |
+| 目录 | 用途 | 文件数 | 复核时文件清单 SHA-256 |
+| --- | --- | --- | --- |
+| `D:\ADS_AutoWorkflow_IO\local\LC_filter_precision_20261214` | 旧带通/低通精度评估，旧带通复现输入 | 192 | `7ca2a6c23d17aaadafe9b6061e848538b6db892f3fdb8e43c9b35d0712e644e6` |
+| `D:\ADS_AutoWorkflow_IO\local\LC_filter_500MHz_20261215` | 500 MHz 带通对比，旧带通复现输入 | 99 | `10c751219efec5c6c90ee0431ce73f62455082cfa7890a0f8f2588a88f062066` |
+| `D:\ADS_AutoWorkflow_IO\local\LC_filter_stepped_500MHz_20261215` | 阶段四低通 500 MHz 对比，只读参考 | 95 | `80abb5b1f363234710ca7dc17a894f2cb6f18d5e8089f8550839220f90b8ca01` |
 
-文件清单哈希的计算方式：按相对路径排序，对每个文件拼接
-`相对路径 + 内容 SHA-256 + LF`，再对拼接结果取 SHA-256。后续如需确认目录未被改动，
-可用同一方式复核。
+文件清单哈希的复核算法：
+
+1. 以目录为根遍历全部普通文件，相对路径统一使用 `/` 分隔。
+2. 对每个文件计算内容 SHA-256（小写十六进制），写一行紧凑 JSON：
+   `{"path":"相对路径","sha256":"内容哈希"}`。
+3. 按 `path` 的 UTF-8 字节序升序排序，每行以 LF 结尾，整体按 UTF-8 无 BOM 编码。
+4. 对整段字节再取 SHA-256，得到上表最后一列。
+
+原记录只写了“路径 + 内容哈希 + LF”，未固定排序、编码、路径分隔符和记录分隔，
+无法按原规则重算；上表是复核时按上述明确算法重新计算的值，原哈希不再作为比对依据。
+复核命令如下（将目录路径替换为待检查目录）：
+
+```python
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+rows = [
+    {"path": path.relative_to(root).as_posix(), "sha256": sha256(path.read_bytes()).hexdigest()}
+    for path in root.rglob("*") if path.is_file()
+]
+rows.sort(key=lambda row: row["path"].encode("utf-8"))
+text = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in rows)
+print(len(rows), sha256(text.encode("utf-8")).hexdigest())
+```
 
 - 旧 ADS 实验通过检出 `04cb7b6` 复现（例如临时 worktree 或旧环境），不尝试让旧脚本
   兼容移除后的新 API，也不在新代码中保留兼容层。
-- 阶段 0 未修改上述两个外部目录中的任何文件。
+- 阶段 0 未修改上述三个外部目录中的任何文件。
 
 ## 0.3 公开 API 契约（冻结）
 
@@ -139,15 +170,17 @@ Node 明细：
 - `extension/core/microstrip.js`、`prototype.js`、`lowpass.js` 全部现有导出。
 - `extension/core/layout.js` 保留 `stepped_strip_polygon`、`build_stepped_layout`、
   `design_report` 及共享 origin 平移、端口焊盘、地平面逻辑。
-- `synthesizeFilter` 冻结为低通专用入口：省略 `topology` 或传
-  `topology: 'lowpass'` 时执行低通综合；任何其他 `topology` 值抛出清晰的
-  `TypeError`；不再保留 topology 分支。
+- `synthesizeFilter` 冻结为低通专用入口：省略 `topology` 或传 `topology: 'lowpass'`
+  时执行低通综合，`topology: undefined` 与省略等价；`topology: null`、`'bandpass'`
+  及其他任何非 `'lowpass'` 值均抛出清晰的 `TypeError`；不再保留 topology 分支。
 - 扩展身份与入口不变：UUID、`entry`、命令 ID、菜单入口不改。
 
 **通用 EDA 与协议**
 
 - `layout.json` v1/v2 schema 不变，多 polygon 能力不变。
 - 旧带通 `layout.json` 仍可被通用 EDA 渲染（决定 D5）；不收紧 schema、不禁止旧版图。
+- D5 已由独立提交 `0453205` 的通用 v2 多 polygon 校验/翻译/渲染回归覆盖，
+  回归不依赖带通模块，后续阶段不得削弱。
 - EDA 校验、转译、render、DRC 与验收能力全部保留。
 
 ### 冻结结论
