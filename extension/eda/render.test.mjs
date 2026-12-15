@@ -7,7 +7,10 @@ const layout = {
   units: 'mm',
   name: 'test',
   board: { outline_mm: [[0, 0], [25.4, 0], [25.4, 10], [0, 10]] },
-  copper: [{ layer: 'top', net: 'RF', polygon_mm: [[1, 1], [2, 1], [2, 2], [1, 2]] }],
+  copper: [
+    { layer: 'top', net: 'RF', polygon_mm: [[1, 1], [2, 1], [2, 2], [1, 2]] },
+    { layer: 'top', net: 'RF', polygon_mm: [[3, 1], [4, 1], [4, 2], [3, 2]] },
+  ],
   vias: [],
   pads: [{ layer: 'top', pad_number: 'P1', x_mm: 1, y_mm: 1, length_mm: 1.5, width_mm: 1.5, net: 'RF', shape: 'ELLIPSE' }],
   texts: [{ layer: 'top_silkscreen', text: 'LC', x_mm: 1, y_mm: 3, font_size_mm: 1.2, line_width_mm: 0.15 }],
@@ -79,7 +82,7 @@ test('renderLayout creates current-PCB primitives in mil and commits', async () 
   assert.equal(result.saved, true);
   assert.equal(result.pcbUuid, 'pcb');
   assert.equal(result.created, false);
-  assert.deepEqual(result.counts, { outline: 1, fills: 1, vias: 0, pads: 1, texts: 1 });
+  assert.deepEqual(result.counts, { outline: 1, fills: 2, vias: 0, pads: 1, texts: 1 });
   const outline = calls.find(([name]) => name === 'outline');
   assert.equal(outline[1], '');
   assert.equal(outline[2], 11);

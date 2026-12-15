@@ -52,11 +52,15 @@ def _v2_layout() -> dict:
 
 def test_v2_layout_validates_and_translates_pads() -> None:
     layout = _v2_layout()
+    layout["copper"].append(
+        {"layer": "top", "net": "RF", "polygon_mm": [[1, 1], [3, 1], [3, 2], [1, 2]]}
+    )
 
     validated = validate_layout(layout)
     plan = translate_layout(layout)
 
     assert validated["schema_version"] == 2
+    assert len(plan["copper"]) == 2
     assert len(plan["pads"]) == 2
     first = plan["pads"][0]
     assert first["layer"] == 1
