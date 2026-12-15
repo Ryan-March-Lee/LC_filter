@@ -3,7 +3,8 @@
 # 自动微带滤波器版图工具实施顺序
 
 > 日期：2026-12-11
-> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。阶段四已实现阶跃阻抗低通与平行耦合带通两种拓扑的计算与 `layout.json` 生成，新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入 Jansen 铜厚与 Kirschning–Jansen 色散：低通实机 DRC **0 违规通过**，带通 3 项 `No Connection` 为内部浮空谐振器（拓扑特性）。全量 232 项测试通过。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)、[阶段四实现说明](dev/stage4-implementation.md)。
+> 状态：阶段一、阶段二、阶段三已完成实机验证；阶段三 71 项自动化测试全部通过，普通与 headless 模式均已导出 PNG/Gerber 并保留 DRC 明细，最终 `uv build` 成功。阶段四实现阶跃阻抗低通与平行耦合带通两种拓扑的计算与 `layout.json` 生成，新增 v2 schema 与 SMD 端口焊盘，单线加入 Hammerstad 铜厚修正与 Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入 Jansen 铜厚与 Kirschning–Jansen 色散；低通实机 DRC **0 违规通过**，带通 3 项 `No Connection` 为内部浮空谐振器（拓扑特性）。**阶段五重构已移除平行耦合带通**：当前只支持阶梯阻抗低通，`python -m lc_filter.synth` 只提供 `lowpass`，全量 187 项 Python 测试与 16 项扩展 Node 测试通过；带通模块、CLI、UI 与测试已删除，旧实验通过提交 `04cb7b6` 复现。验证记录见 [阶段一实机验证](dev/stage1-verification.md)、[阶段二实现说明](dev/stage2-implementation.md)、[阶段三实现说明](dev/stage3-implementation.md)、[阶段四实现说明](dev/stage4-implementation.md)。
+> 当前范围：综合与扩展界面只暴露阶梯阻抗低通；本文的阶段四带通内容保留为历史范围，阶段五界面章节按当前低通范围说明，见 [阶段四实现说明](dev/stage4-implementation.md) 第 0 节。
 > 相关调研：[CLI 版图链路调研](cli-layout-research.md)、[CLI 版图落地细节](cli-layout-pipeline.md)。
 > 阶段二文档：[layout.json 格式](layout-json.md)、[阶段二实现说明](dev/stage2-implementation.md)。
 > 阶段一记录：[实机验证](dev/stage1-verification.md)、[API 文档与实测差异](api-doc-discrepancies.md)。
@@ -211,22 +212,25 @@ DRC 通过不代表射频指标达标。电气性能仍需外部电磁仿真或�
 
 - [x] 计算模块可以脱离立创独立运行和测试。
 - [x] 输出 JSON 能通过阶段二的校验。
-- [x] 生成的工程能通过阶段三的验收（低通 v2 实机 `ok:true` 且 DRC 0 违规通过；带通 3 项 `No Connection` 为内部浮空谐振器，见 [阶段四实现说明](dev/stage4-implementation.md)）。
+- [x] 生成的工程能通过阶段三的验收（阶段四当时：低通 v2 实机 `ok:true` 且 DRC 0 违规通过；带通 3 项 `No Connection` 为内部浮空谐振器。带通已于阶段五移除，见 [阶段四实现说明](dev/stage4-implementation.md)）。
 - [x] 指标不合理时给出明确错误或调整建议。
 - [x] 不把射频性能验证误当作 DRC 验证。
 
 ### 阶段产出
 
-- 两种拓扑（阶跃阻抗低通、平行耦合带通）的完整计算与版图生成流程，见
+- 阶段四当时两种拓扑（阶跃阻抗低通、平行耦合带通）的完整计算与版图生成流程，见
   [阶段四实现说明](dev/stage4-implementation.md)。
 - v2 schema 与 SMD 端口焊盘，低通实机 DRC 通过。
+- 阶段五重构后只保留低通链路；当前模块、测试与限制见
+  [阶段四实现说明](dev/stage4-implementation.md) 第 0 节。
 - 后续：不连续性优化、更多拓扑、EM 校核。
 
 ## 6. 阶段五：开发界面
 
 ### 目标
 
-将已经跑通的计算和 EDA 链路包装成易用工具。
+将已经跑通的计算和 EDA 链路包装成易用工具。移除平行耦合带通的阶段五重构后，
+界面只暴露阶梯阻抗低通参数，不再提供 topology 切换或带通输入。
 
 ### 界面功能
 
@@ -278,4 +282,6 @@ DRC 通过不代表射频指标达标。电气性能仍需外部电磁仿真或�
 
 ## 9. 下一步
 
-进入阶段四：在阶段三已通过的保存验收、DRC 记录和 PNG/Gerber 导出基础上，接入第一种滤波器拓扑的参数计算，并将结果转换为 `layout.json` 后复用现有 EDA 链路。
+阶段四低通链路已完成实机验证；阶段五重构已移除平行耦合带通，只保留阶梯阻抗低通。
+后续工作在现有低通与通用 EDA 接口上进行：不连续性/数值优化、低通实机复验和界面完善。
+若要恢复带通类拓扑，需要作为独立阶段重新引入综合、版图和测试，并明确 EDA 边界。

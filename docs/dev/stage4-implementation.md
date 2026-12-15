@@ -1,17 +1,31 @@
 ← 返回 [AGENT.md](../AGENT.md)
 
-# 阶段四实现说明：阶跃阻抗低通与平行耦合带通
+# 阶段四实现说明（历史记录）：阶跃阻抗低通与平行耦合带通
 
 > 日期：2026-12-14
-> 状态：两种拓扑（阶跃阻抗低通、平行耦合带通）均已完成计算与 `layout.json` 生成，
-> 通过阶段二 schema、dry-run 转译和实机 render/验收。
-> 新增 v2 schema 与 SMD 端口焊盘；单线加入 Hammerstad 铜厚修正与
+> 状态：本文记录**阶段四当时的实现**，两种拓扑（阶跃阻抗低通、平行耦合带通）
+> 均已完成计算与 `layout.json` 生成，并通过阶段二 schema、dry-run 转译和实机 render/验收。
+> **阶段五重构已移除平行耦合带通**：带通/耦合模块、CLI 与测试均已删除，当前产品只支持
+> 阶梯阻抗低通；需要复现旧带通实验时使用移除前提交 `04cb7b6`。
+> 阶段四当时新增 v2 schema 与 SMD 端口焊盘；单线加入 Hammerstad 铜厚修正与
 > Kirschning–Jansen 色散，耦合线换成 Hammerstad–Jensen 全模型并加入
 > Jansen 铜厚与 Kirschning–Jansen 色散。低通实机 DRC **0 违规通过**；
 > 带通 DRC 3 项 `No Connection`，全部是内部浮空谐振器，属拓扑本身特性。
-> 全量 232 项测试通过。
+> 阶段四当时全量 232 项测试通过；阶段五移除带通后为 187 项（扩展 Node 16 项）。
 > 相关文档：[实施顺序](../implementation-plan.md)、[layout.json 格式](../layout-json.md)、
 > [阶段三实现说明](stage3-implementation.md)。
+
+## 0. 阶段五重构后的当前状态
+
+- 当前支持的拓扑只有阶跃阻抗低通；带通综合不再是产品能力。
+- `python -m lc_filter.synth` 只提供 `lowpass` 子命令，`bandpass` 参数与命令分派已删除。
+- `src/lc_filter/synth/coupled.py`、`bandpass.py` 及扩展侧的 `core/coupled.js`、
+  `core/bandpass.js` 已删除；对应 Python/Node 测试与带通 fixture 同步删除。
+- `layout.json` v1/v2 schema 未收紧：旧平行耦合带通版图仍可作为通用几何被
+  `lc_filter.eda` 校验、转译和渲染。
+- 当前回归：Python `187 passed`；扩展 Node 测试 16 项通过。
+
+本文第 1–11 节保留阶段四的实现与实机记录；带通相关章节已明确标注为历史内容。
 
 ## 1. 范围
 
@@ -38,24 +52,27 @@
 Hammerstad–Jensen 全模型（Jansen 铜厚修正 + Kirschning–Jansen 色散）；
 不包含不连续性补偿或电磁仿真。
 
+带通链路（上面的第二条流程）为阶段四历史内容，已在阶段五整体移除；
+当前综合只保留第一条阶梯阻抗低通链路。
+
 ## 2. 模块
 
 ```text
 src/lc_filter/synth/
-├── __init__.py      # 对外导出
-├── __main__.py      # python -m lc_filter.synth lowpass|bandpass
+├── __init__.py      # 对外导出（仅低通与共享模型）
+├── __main__.py      # python -m lc_filter.synth lowpass
 ├── microstrip.py    # 单线分析/综合、电长度、开路端伸长
 ├── prototype.py     # Chebyshev / Butterworth g 值
 ├── lowpass.py       # 集总 → 高低阻抗线综合
-├── coupled.py       # Hammerstad–Jensen 耦合线分析/综合 + Jansen 铜厚 + K–J 色散
-├── bandpass.py      # Cohn 倒相器 → 耦合段综合
-└── layout.py        # 两种拓扑的几何 → layout.json
+└── layout.py        # 低通几何 → layout.json
 ```
 
-`microstrip.py` 与 `coupled.py` 只依赖 `math`；`lowpass.py`、`bandpass.py`
-与 `layout.py` 不依赖 EDA 层。只有 `__main__.py` 在写文件前调用
-`lc_filter.eda.translator.validate_layout` 做一次契约校验，因此计算核心仍可
-脱离立创独立运行和测试。
+阶段四当时还有 `coupled.py`（Hammerstad–Jensen 耦合线分析/综合 + Jansen 铜厚
+与 K–J 色散）和 `bandpass.py`（Cohn 倒相器 → 耦合段综合），阶段五已删除。
+
+`microstrip.py` 只依赖 `math`；`lowpass.py` 与 `layout.py` 不依赖 EDA 层。只有
+`__main__.py` 在写文件前调用 `lc_filter.eda.translator.validate_layout` 做一次
+契约校验，因此计算核心仍可脱离立创独立运行和测试。
 
 ## 3. 微带单线模型
 
@@ -109,9 +126,10 @@ P 与 R1–R17 是闭式系数链，`analyze(..., frequency_hz=f)` 在 f>0 时�
 10 GHz、3 mm/1.6 mm/FR4 下与 scikit-rf 对比：Z0 52.775 vs 52.892 Ω，
 εeff 3.625 vs 3.608。
 
-**注意**：耦合线不使用单线近似。`coupled.py` 实现独立的 Hammerstad–Jensen
-偶/奇模全模型、Jansen 铜厚修正与 Kirschning–Jansen 色散，见第 6.2 节；
-单线模型只为它提供零厚度参考线和 50 Ω 馈线。
+**注意（阶段四历史）**：耦合线不使用单线近似。阶段四的 `coupled.py` 实现独立的
+Hammerstad–Jensen 偶/奇模全模型、Jansen 铜厚修正与 Kirschning–Jansen 色散，
+见第 6.2 节；单线模型只为它提供零厚度参考线和 50 Ω 馈线。该模块已在阶段五删除，
+单线模型当前只服务阶梯阻抗低通。
 
 ## 4. 低通综合
 
@@ -145,7 +163,7 @@ Z_high=100 Ω、Z_low=25 Ω、铜厚 0.035 mm。综合结果：总长约 29.51 m
 - 板框为外扩 `board_margin_mm` 的矩形；丝印写入阶数、fc、Z0。
 - 所有坐标保留 6 位小数，坐标与多边形规则沿用阶段二契约。
 
-## 6. 平行耦合带通
+## 6. 平行耦合带通（阶段四历史，阶段五已移除）
 
 ### 6.1 电学设计（Cohn 方程）
 
@@ -293,51 +311,51 @@ uv run python -m lc_filter.eda render build/stage4/lpf-layout.json \
   --output build/stage4/render
 ```
 
-平行耦合带通：
+平行耦合带通（阶段五已移除）：
 
-```bash
-uv run python -m lc_filter.synth bandpass \
-  --center-hz 2.4e9 --fbw 0.1 --er 4.4 --height-mm 0.8 \
-  --order 3 --ripple-db 0.1 \
-  --output build/stage4/bpf-layout.json \
-  --report build/stage4/bpf-report.json
+`python -m lc_filter.synth bandpass` 子命令、`--center-hz`/`--fbw` 参数与命令分派
+已在阶段五删除。阶段四当时的带通命令和实机结果保留在第 10 节与提交历史中；
+复现旧带通实验请使用移除前提交 `04cb7b6`（见第 0 节）。
 
-uv run python -m lc_filter.eda render build/stage4/bpf-layout.json \
-  --output build/stage4/bpf-render
-```
-
-`--thickness-mm 0.035`（1 oz 铜）是 lowpass/bandpass 的默认值；传 `0` 退回零厚度模型。
-带通的耦合线宽度、间距和段长都由同一套全模型给出，三者都会随铜厚/色散变化。
+`--thickness-mm 0.035`（1 oz 铜）是 lowpass 的默认值；传 `0` 退回零厚度模型。
+低通的线宽、段长和报告仍随铜厚/色散变化。
 
 ## 8. 校验与测试
 
 - `tests/test_microstrip.py`：76 项，含参考点、综合→分析往返、四分之一波长、开路端伸长、铜厚、色散、非法输入。
-- `tests/test_prototype.py`：Chebyshev/Butterworth 标准表、非法输入。
-- `tests/test_lowpass.py`：段序、阻抗轨、线宽一致、角度与可制造性检查。
-- `tests/test_layout.py`：低通 JSON 通过 `validate_layout`、几何包含、板框尺寸、CLI 落盘。
-- `tests/test_coupled.py`：教科书算例、参考表几何、频率/厚度综合往返、色散趋势、最小间距与非法输入。
-- `tests/test_bandpass.py`：Cohn 倒相器对照参考表、Z0e/Z0o、端段最小间距、εe/εo 与段长、报告。
-- `tests/test_bandpass_layout.py`：带通 JSON 通过 `validate_layout`、连通块数量、相邻块间距、CLI 落盘。
-- `tests/test_pads.py`：v2 焊盘校验/转译、v1 兼容、重复编号、板外焊盘、未知网络、额外字段、非椭圆外形。
-- 全量回归：`uv run pytest -q` → **232 passed**。
+- `tests/test_prototype.py`：9 项，Chebyshev/Butterworth 标准表、非法输入。
+- `tests/test_lowpass.py`：12 项，段序、阻抗轨、线宽一致、角度与可制造性检查。
+- `tests/test_layout.py`：9 项，低通 JSON 通过 `validate_layout`、几何包含、板框尺寸、CLI 落盘。
+- `tests/test_pads.py`：10 项，v2 焊盘校验/转译、v1 兼容、重复编号、板外焊盘、未知网络、额外字段、非椭圆外形。
+- 阶段四当时的 `tests/test_coupled.py`（22 项）、`tests/test_bandpass.py`（15 项）和
+  `tests/test_bandpass_layout.py`（8 项）已在阶段五删除。
+- 当前全量回归：`uv run pytest -q` → **187 passed**（阶段四当时 232 passed）；
+  扩展 Node 测试 16 项通过。
 
 ## 9. 已知限制
 
-1. **无不连续性**：台阶、T 型结、弯折均未建模，阶梯低通与耦合段连接处会偏谐。
+**当前低通适用范围**
+
+1. **无不连续性**：台阶、T 型结、弯折均未建模，阶梯低通段连接处会偏谐。
 2. **小角度近似**：低阻抗段同时引入串联电抗，高阻抗段同时引入并联电纳；
    θ≈30° 时误差已不可忽略，需 EM 仿真或数值优化修正。
-3. **耦合线模型的适用范围**：Hammerstad–Jensen / Kirschning–Jansen 在
-   0.1 ≤ u ≤ 10、g > 0.01 内精度最好；极窄缝（强耦合）和很宽的缝两端仍有偏差，
-   参考表中最弱的耦合 S 仍偏紧约 11%，**必须 EM 仿真/调谐后才能投产**。
-4. **耦合线开路端修正仍是单线近似**：段长扣除了单线 `Δl`，耦合端口的边缘场
-   与单线并不完全相同，通常在 1%–2% 量级。
-5. **端口焊盘**：v2 已支持 `ELLIPSE` 无孔 SMD 焊盘；仍不支持矩形焊盘、焊盘孔、
+3. **端口焊盘**：v2 已支持 `ELLIPSE` 无孔 SMD 焊盘；仍不支持矩形焊盘、焊盘孔、
    通孔焊盘、特殊外形、器件或封装。
-6. **带通内部谐振器浮空**：平行耦合带通的内部谐振器在直流上互不相连，
-   DRC 会保留 3 项 `No Connection`；这是拓扑特性，不是几何错误。
-7. **DRC ≠ 射频达标**：阶段三的 DRC/PNG/Gerber 只证明可制造性，不证明指标。
+4. **DRC ≠ 射频达标**：阶段三的 DRC/PNG/Gerber 只证明可制造性，不证明指标。
+
+**阶段四带通历史限制（带通移除后不再适用）**
+
+- **耦合线模型的适用范围**：Hammerstad–Jensen / Kirschning–Jansen 在
+  0.1 ≤ u ≤ 10、g > 0.01 内精度最好；极窄缝（强耦合）和很宽的缝两端仍有偏差，
+  参考表中最弱的耦合 S 仍偏紧约 11%，**必须 EM 仿真/调谐后才能投产**。
+- **耦合线开路端修正仍是单线近似**：段长扣除了单线 `Δl`，耦合端口的边缘场
+  与单线并不完全相同，通常在 1%–2% 量级。
+- **带通内部谐振器浮空**：平行耦合带通的内部谐振器在直流上互不相连，
+  DRC 会保留 3 项 `No Connection`；这是拓扑特性，不是几何错误。
 
 ## 10. 实机验证
+
+本节为阶段四实机记录；带通部分保留作历史证据，当前产品只提供低通链路。
 
 ### 阶跃阻抗低通（v2，含端口焊盘，默认 0.035 mm 铜厚）
 
@@ -352,7 +370,7 @@ project: build/stage4/lpf-thick-render/lc-stepped-lowpass/lc-filter-20261214-135
 `preview.png` 目视确认：P1/P2 分别在顶层 RF 线两端，GND1 在底层地内，
 阶梯线、板框与丝印均正确。加入焊盘后 DRC 从 2 项 `No Connection` 变为 **0 项通过**。
 
-### 平行耦合带通（v2，含端口焊盘，默认 0.035 mm 铜厚）
+### 平行耦合带通（历史记录：v2，含端口焊盘，默认 0.035 mm 铜厚）
 
 ```text
 ok: true
@@ -375,6 +393,8 @@ project: build/stage4/bpf-kj-render/lc-parallel-coupled-bandpass/lc-filter-20261
 ## 11. 下一步
 
 1. 不连续性模型与数值优化（以 EM 或 ABCD 级联为目标）。
-2. 更多拓扑：hairpin、SIR 带通、交指/梳状。
+2. 未来可能的其他拓扑（当前不支持带通）：hairpin、SIR、交指/梳状等需要重新引入
+   对应综合与版图模块，不能沿用已删除的耦合线实现。
 3. 真实连接器封装与端口匹配设计（SMA/边缘馈电）。
-4. 用 EM 仿真校核耦合线全模型在强耦合/宽间距两端的偏差。
+4. 阶段四遗留的耦合线全模型校核（强耦合/宽间距两端偏差）需在旧提交 `04cb7b6`
+   的代码上完成。
