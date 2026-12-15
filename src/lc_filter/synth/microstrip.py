@@ -3,7 +3,6 @@
 The quasi-static model is the Hammerstad-Jensen formulation (1980). Finite
 copper thickness uses Hammerstad's normalised-width correction, and the
 frequency dependence uses the Kirschning-Jansen (1984) dispersion equations.
-The coupled-line spacing model in ``coupled.py`` still assumes zero thickness.
 
 All lengths are millimetres; frequencies are hertz. Keeping every length in
 the same unit makes the ratio-based formulas unit-agnostic and matches the
