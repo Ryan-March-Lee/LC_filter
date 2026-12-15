@@ -2,7 +2,7 @@
   "name": "lc-filter-designer",
   "uuid": "a5ef6341f4ca42a3ade3d09b81957820",
   "displayName": "LC Filter 滤波器设计器",
-  "description": "在嘉立创 EDA 专业版中综合阶跃阻抗低通与平行耦合带通滤波器，并直接生成当前 PCB 版图。",
+  "description": "在嘉立创 EDA 专业版中综合阶梯阻抗低通滤波器，并直接生成当前 PCB 版图。",
   "version": "0.1.6",
   "publisher": "Ryan",
   "engines": {
