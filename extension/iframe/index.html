@@ -18,15 +18,7 @@
   <main>
     <section class="panel">
       <h2>滤波器指标</h2>
-      <div class="field">
-        <label for="topology">拓扑</label>
-        <select id="topology">
-          <option value="lowpass">阶跃阻抗低通</option>
-          <option value="bandpass">平行耦合带通</option>
-        </select>
-      </div>
-
-      <div id="lowpassFields" class="field-grid">
+      <div class="field-grid">
         <div class="field">
           <label for="cutoffGHz">截止频率 (GHz)</label>
           <input id="cutoffGHz" type="number" value="2" min="0.001" step="0.001" />
@@ -38,25 +30,6 @@
         <div class="field">
           <label for="zLow">低阻线 (Ω)</label>
           <input id="zLow" type="number" value="25" min="1" step="1" />
-        </div>
-      </div>
-
-      <div id="bandpassFields" class="field-grid" hidden>
-        <div class="field">
-          <label for="centerGHz">中心频率 (GHz)</label>
-          <input id="centerGHz" type="number" value="2.4" min="0.001" step="0.001" />
-        </div>
-        <div class="field">
-          <label for="fbwPercent">相对带宽 (%)</label>
-          <input id="fbwPercent" type="number" value="10" min="0.1" step="0.1" />
-        </div>
-        <div class="field">
-          <label for="minGapMm">最小耦合间距 (mm)</label>
-          <input id="minGapMm" type="number" value="0.1" min="0.01" step="0.01" />
-        </div>
-        <div class="field">
-          <label for="maxGapMm">最大耦合间距 (mm)</label>
-          <input id="maxGapMm" type="number" value="5" min="0.01" step="0.01" />
         </div>
       </div>
 

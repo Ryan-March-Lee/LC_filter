@@ -2,9 +2,9 @@ import { renderLayout } from '../eda/render.js';
 
 const $ = (id) => document.getElementById(id);
 const fields = [
-  'topology', 'cutoffGHz', 'centerGHz', 'fbwPercent', 'order', 'rippleDb',
+  'cutoffGHz', 'order', 'rippleDb',
   'z0', 'zHigh', 'zLow', 'er', 'heightMm', 'thicknessMm', 'feedMm',
-  'boardMarginMm', 'minGapMm', 'maxGapMm', 'originXmm', 'originYmm', 'addOutline',
+  'boardMarginMm', 'originXmm', 'originYmm', 'addOutline',
 ];
 
 let currentResult = null;
@@ -72,9 +72,10 @@ function number(id) {
 }
 
 function readParams() {
-  const topology = $('topology').value;
-  const params = {
-    topology,
+  return {
+    cutoff_hz: number('cutoffGHz') * 1e9,
+    z_high_ohm: number('zHigh'),
+    z_low_ohm: number('zLow'),
     order: Math.round(number('order')),
     ripple_db: number('rippleDb'),
     z0_ohm: number('z0'),
@@ -86,23 +87,6 @@ function readParams() {
     origin_x_mm: number('originXmm'),
     origin_y_mm: number('originYmm'),
   };
-  if (topology === 'lowpass') {
-    params.cutoff_hz = number('cutoffGHz') * 1e9;
-    params.z_high_ohm = number('zHigh');
-    params.z_low_ohm = number('zLow');
-  } else {
-    params.center_hz = number('centerGHz') * 1e9;
-    params.fbw = number('fbwPercent') / 100;
-    params.min_gap_mm = number('minGapMm');
-    params.max_gap_mm = number('maxGapMm');
-  }
-  return params;
-}
-
-function updateTopology() {
-  const lowpass = $('topology').value === 'lowpass';
-  $('lowpassFields').hidden = !lowpass;
-  $('bandpassFields').hidden = lowpass;
 }
 
 function formatMm(value) {
@@ -113,19 +97,13 @@ function renderSummary(result) {
   const { report, summary } = result;
   const filter = report.filter;
   const rows = [
-    ['拓扑', filter.type === 'stepped_impedance_lowpass' ? '阶跃阻抗低通' : '平行耦合带通'],
+    ['拓扑', '阶跃阻抗低通'],
     ['阶数', String(filter.order)],
     ['总长', formatMm(summary.total_length_mm)],
     ['最大线宽', formatMm(summary.max_width_mm)],
+    ['截止频率', `${(filter.cutoff_hz / 1e9).toFixed(3)} GHz`],
+    ['最大段电长度', `${summary.max_section_angle_deg.toFixed(2)}°`],
   ];
-  if (filter.type === 'stepped_impedance_lowpass') {
-    rows.push(['截止频率', `${(filter.cutoff_hz / 1e9).toFixed(3)} GHz`]);
-    rows.push(['最大段电长度', `${summary.max_section_angle_deg.toFixed(2)}°`]);
-  } else {
-    rows.push(['中心频率', `${(filter.center_hz / 1e9).toFixed(3)} GHz`]);
-    rows.push(['相对带宽', `${(filter.bandwidth_fraction * 100).toFixed(2)}%`]);
-    rows.push(['最小间距', formatMm(summary.min_spacing_mm)]);
-  }
   $('summary').replaceChildren(...rows.map(([label, value]) => {
     const item = document.createElement('div');
     item.className = 'summary-item';
@@ -231,7 +209,5 @@ for (const id of fields) {
     if (!busy) setStatus('参数已修改，请重新预览或生成。');
   });
 }
-$('topology').addEventListener('change', updateTopology);
 $('previewBtn').addEventListener('click', preview);
 $('generateBtn').addEventListener('click', generate);
-updateTopology();
