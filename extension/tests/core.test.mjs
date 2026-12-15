@@ -142,8 +142,16 @@ test('standalone layout builders accept Python-shaped design objects', () => {
 });
 
 test('invalid inputs produce useful errors', () => {
-  const base = { topology: 'lowpass', cutoff_hz: 2e9, er: 4.4, height_mm: 0.8 };
-  assert.throws(() => synthesizeFilter({ ...base, topology: 'unknown' }), /topology/);
+  const base = { cutoff_hz: 2e9, er: 4.4, height_mm: 0.8 };
+  const rejectsTopology = value => assert.throws(
+    () => synthesizeFilter({ ...base, topology: value }),
+    error => error instanceof TypeError && /topology/.test(error.message),
+  );
+  assert.ok(synthesizeFilter({ ...base, topology: undefined }).layout);
+  assert.ok(synthesizeFilter(base).layout);
+  rejectsTopology(null);
+  rejectsTopology('bandpass');
+  rejectsTopology('unknown');
   assert.throws(() => synthesizeFilter({ ...base, cutoff_hz: 0 }), /cutoff_hz/);
   assert.throws(() => synthesizeFilter({ ...base, height_mm: Number.NaN }), /height_mm/);
   assert.throws(() => synthesizeFilter({ ...base, thickness_mm: -1 }), /thickness_mm/);
