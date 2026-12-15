@@ -90,8 +90,9 @@ test('renderLayout creates current-PCB primitives in mil and commits', async () 
   assert.ok(polygon.includes(1000));
   const pad = calls.find(([name]) => name === 'pad');
   assert.equal(pad[1], 1);
-  assert.equal(pad[3], 1000 / 25.4);
-  assert.equal(pad[6][1], 1500 / 25.4);
+  // render.js rounds mil output to 6 decimal places.
+  assert.ok(Math.abs(pad[3] - 1000 / 25.4) < 1e-6);
+  assert.ok(Math.abs(pad[6][1] - 1500 / 25.4) < 1e-6);
   assert.ok(calls.some(([name, id]) => name === 'commit' && id === 'group'));
   assert.ok(calls.findIndex(([name]) => name === 'commit') < calls.findIndex(([name]) => name === 'save'));
 });
