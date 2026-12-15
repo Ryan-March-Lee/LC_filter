@@ -23,9 +23,29 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "extension"
 OUTPUT_DIR = ROOT / "build" / "extension"
+IFRAME_DIR = SOURCE / "iframe"
+
+
+def _check_iframe_bundle_fresh() -> None:
+    bundle = IFRAME_DIR / "bundle.js"
+    if not bundle.is_file():
+        raise FileNotFoundError(bundle)
+    dependencies = [IFRAME_DIR / "app.js"]
+    for directory in ("core", "eda"):
+        dependencies.extend(
+            path for path in (SOURCE / directory).rglob("*.js")
+            if ".test." not in path.name
+        )
+    newest = max(dependencies, key=lambda path: path.stat().st_mtime_ns)
+    if newest.stat().st_mtime_ns > bundle.stat().st_mtime_ns:
+        raise ValueError(
+            f"iframe/bundle.js is older than {newest.relative_to(SOURCE).as_posix()}; "
+            "run `npm run build:iframe` before packaging"
+        )
 
 
 def _inline_iframe() -> bytes:
+    _check_iframe_bundle_fresh()
     html = (SOURCE / "iframe" / "index.html").read_text(encoding="utf-8")
     css = (SOURCE / "iframe" / "styles.css").read_text(encoding="utf-8")
     js = (SOURCE / "iframe" / "bundle.js").read_text(encoding="utf-8")
